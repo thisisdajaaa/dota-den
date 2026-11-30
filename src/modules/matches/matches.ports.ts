@@ -36,7 +36,7 @@ import type { DataOwner } from "@/common/privacy/user-data";
 import type { CoachFactSheet, CoachLocale } from "./domain/coach-facts";
 import type { CoachPoint } from "./domain/coach-review";
 import type { MatchDetail } from "./domain/match-detail";
-import type { ExtrasDeaths, ExtrasWard, MatchExtras } from "./domain/match-extras";
+import type { ExtrasDeaths, ExtrasLane10, ExtrasWard, MatchExtras } from "./domain/match-extras";
 import type { RunePickup } from "./domain/match-runes";
 import type { MatchListFilter } from "./schemas/match-list-filter.schema";
 import type { PatchTimelineEntry } from "./domain/patch-assignment";
@@ -260,6 +260,18 @@ export interface StoredDeathGame {
   deaths: ExtrasDeaths;
 }
 
+/** One stored parsed game's farm at 10 minutes (for "Your laning"). */
+export interface StoredLaneFarmGame {
+  matchId: string;
+  heroId: number;
+  startedAt: Date;
+  result: MatchExtras["result"];
+  laneRole: number | null;
+  efficiencyPct: number | null;
+  laneResult: MatchExtras["laneResult"];
+  lane10: ExtrasLane10;
+}
+
 export interface MatchExtrasStore {
   /** Your parsed imported games with no extras stored yet, newest first. */
   pendingParsed(accountId32: number, limit: number): Promise<PendingExtras[]>;
@@ -281,6 +293,8 @@ export interface MatchExtrasStore {
   wardsForAccount(accountId32: number, limit: number): Promise<StoredWardGame[]>;
   /** Deaths from your latest `limit` stored parsed games that have them, newest first. */
   deathsForAccount(accountId32: number, limit: number): Promise<StoredDeathGame[]>;
+  /** Farm at 10:00 from your latest `limit` stored parsed games that have it, newest first. */
+  laneFarmForAccount(accountId32: number, limit: number): Promise<StoredLaneFarmGame[]>;
   /** Your imported games on the hero that OpenDota has parsed (stored or not). */
   parsedGamesOnHero(accountId32: number, heroId: number): Promise<number>;
   exportForOwner(owner: { accountId32: number }): Promise<Array<Record<string, unknown>>>;

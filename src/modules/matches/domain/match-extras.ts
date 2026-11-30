@@ -92,6 +92,43 @@ export function deathsOf(
   };
 }
 
+/** Your farm at 10 minutes, and the best lane opponent's last hits for comparison. */
+export interface ExtrasLane10 {
+  lastHits: number;
+  denies: number | null;
+  /** Total gold earned by 10:00 (not net worth). */
+  gold: number | null;
+  /** Most last hits at 10:00 among the enemies in your lane; null without a lane or their data. */
+  opponentLastHits: number | null;
+}
+
+type Lane10Player = Pick<MatchPlayer, "playerSlot" | "laning">;
+
+/** Your last hits, denies and gold at 10:00; null in games shorter than 10 minutes. */
+export function lane10Of(players: readonly Lane10Player[], you: Lane10Player): ExtrasLane10 | null {
+  const l = you.laning;
+  if (!l || l.lastHitsAt10 === null) return null;
+  const lane = l.lane;
+  const radiant = (slot: number) => slot < 128;
+  const theirs =
+    !l.roaming && lane && lane >= 1 && lane <= 3
+      ? players.flatMap((p) =>
+          radiant(p.playerSlot) !== radiant(you.playerSlot) &&
+          p.laning?.lane === lane &&
+          !p.laning.roaming &&
+          p.laning.lastHitsAt10 !== null
+            ? [p.laning.lastHitsAt10]
+            : [],
+        )
+      : [];
+  return {
+    lastHits: l.lastHitsAt10,
+    denies: l.deniesAt10,
+    gold: l.goldAt10,
+    opponentLastHits: theirs.length > 0 ? Math.max(...theirs) : null,
+  };
+}
+
 /** Your team's gold lead over a game (your side's view of the gold curve). */
 export interface TeamGold {
   at20: number | null;
@@ -165,6 +202,11 @@ export interface MatchExtras {
    * the hero names don't say. Missing on games stored before we kept it.
    */
   deaths?: ExtrasDeaths | null;
+  /**
+   * Your last hits, denies and gold at 10:00 and the best lane opponent's last hits; null in
+   * shorter games. Missing on games stored before we kept it.
+   */
+  lane10?: ExtrasLane10 | null;
 }
 
 type LanePlayer = Pick<MatchPlayer, "playerSlot" | "laning">;
@@ -296,5 +338,6 @@ export function matchExtrasFrom(
         : null,
     runes: laning?.runes ? laning.runes.slice(0, EXTRAS_MAX_RUNES) : null,
     deaths: laning && heroKeys ? deathsOf(detail.players, you, heroKeys, detail.durationSec) : null,
+    lane10: laning ? lane10Of(detail.players, you) : null,
   };
 }

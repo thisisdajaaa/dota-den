@@ -151,6 +151,14 @@ describe("MatchExtrasRepository", () => {
     expect(await repo.deathsForAccount(611, 10)).toEqual([
       expect.objectContaining({ matchId: "s", heroId: 1, deaths }),
     ]);
+
+    // Farm at 10:00: only parsed games stored with it.
+    expect(await repo.laneFarmForAccount(611, 10)).toEqual([]);
+    const lane10 = { lastHits: 44, denies: 6, gold: 4200, opponentLastHits: 38 };
+    await repo.save(extras(611, "s", { lane10 }), new Date());
+    expect(await repo.laneFarmForAccount(611, 10)).toEqual([
+      expect.objectContaining({ matchId: "s", heroId: 1, lane10 }),
+    ]);
   });
 
   it("holds an account's run across servers until released or lapsed", async () => {

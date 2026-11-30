@@ -280,6 +280,54 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Gibasa gikan sa mga kill log sa imong parsed nga mga replay; walay gitag-an. Ang patay sa summon o illusion giihap sa hero niini kung giingon sa replay, kung dili sa uban.",
   },
+  laning: {
+    metaTitle: "Imong laning",
+    link: "Imong laning",
+    kicker: "Imong mga hero",
+    title: "Imong laning",
+    description:
+      "Imong last hit, deny ug gold sa 10:00 batok sa imong mga kontra sa lane, gikan sa imong pinakabag-ong parsed nga dula.",
+    none: "Wala pay parsed nga dula nga adunay laning data. Pipila ka parsed nga dula ang gibasa matag adlaw (Plus: hangtod 100 matag adlaw), busa mapuno kini sa sunod nga mga adlaw; ablihi ang usa ka match ug pindota ang “Get detailed stats” aron ma-parse ang replay niini.",
+    gamesRead: "Gikan sa {games}: imong pinakabag-ong parsed nga dula nga miabot og 10:00.",
+    tiles: {
+      label: "Sumaryo sa imong laning",
+      lastHits: "Last hit sa 10:00",
+      lastHitsDetail: "{denies} deny · {gold} gold nga nakuha (kasagarang dula)",
+      few: "Kinahanglan og {min} ka dula ({n} pa karon)",
+      vsOpponent: "Abante sa kontra sa lane",
+      vsOpponentDetail:
+        "Mas daghang last hit sa 10:00 kaysa sa ilang labing maayong mag-farm; kasagarang gilay-on {gap}",
+      vsOpponentFew: "Kinahanglan og {min} ka dula nga adunay kontra sa lane ({n} pa karon)",
+      lanes: "Resulta sa lane",
+      lanesValue: "{won}W {even}E {lost}L",
+      lanesDetail: "Base sa gold sa 10:00 batok sa imong lane; lane efficiency {pct}%",
+      lanesDetailPlain: "Base sa gold sa 10:00 batok sa imong lane",
+      trend: "Katapusang 10 ka dula",
+      trendDetail: "Last hit sa 10:00; {earlier} sa {games} sa wala pa niini",
+      trendFew: "Kinahanglan og {need} ka parsed nga dula ({n} pa karon)",
+    },
+    roles: {
+      title: "Matag lane role",
+      description: "Kasagarang last hit ug gold sa 10:00 sa matag role (wala giapil ang jungle).",
+      row: "{lastHits} last hit · {gold} gold",
+      few: "kinahanglan og {min} ka dula",
+      safe: "Safe lane",
+      mid: "Mid",
+      off: "Off lane",
+    },
+    chart: {
+      title: "Matag dula",
+      description:
+        "Last hit sa 10:00 sa imong katapusang {n} ka dula, ang pinakadaan sa wala. Ang puti nga linya mao ang imong kontra sa lane nga labing daghang na-farm.",
+      you: "Imong last hit",
+      opponent: "Labing maayong kontra sa lane",
+      bar: "{date}, {hero}: {lastHits} last hit sa 10:00",
+      vs: "kontra sa lane {opp}",
+      noOpponent: "walay kontra sa lane",
+    },
+    footnote:
+      "Gibasa gikan sa mga numero matag minuto sa imong parsed nga replay; walay gitag-an. Ang imong kontra sa lane mao ang kaaway sa imong lane nga labing daghang last hit sa 10:00; walay ingon niini sa mga dula nga nag-roam o nag-jungle ka.",
+  },
   splits: {
     metaTitle: "Imong splits",
     link: "Imong splits",
