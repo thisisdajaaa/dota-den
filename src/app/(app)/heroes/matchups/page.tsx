@@ -13,17 +13,9 @@ import {
 } from "@/modules/heroes/schemas/matchups-filter.schema";
 import { LineupProgressNote, OwnMatchupsSections } from "@/modules/heroes/ui/own-matchups";
 import { getCurrentUser } from "@/modules/identity";
-import {
-  MatchSyncService,
-  SYNC_COOLDOWN_MS,
-  matchQueries,
-  matchSyncService,
-  matchesService,
-} from "@/modules/matches";
-import { formatAgo } from "@/modules/matches/ui/format";
+import { matchQueries, matchesService } from "@/modules/matches";
 import { HeroFilter } from "@/modules/matches/ui/hero-filter";
 import { heroName } from "@/modules/matches/ui/hero-portrait";
-import { SyncControl } from "@/modules/matches/ui/sync-control";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -38,14 +30,11 @@ export default async function MatchupsPage({ searchParams }: PageProps<"/heroes/
   const t = await getT();
   const now = new Date();
 
-  const [view, played, heroes, status, syncPolicy] = await Promise.all([
+  const [view, played, heroes] = await Promise.all([
     heroesService.ownMatchups(user.accountId32, filter, now),
     matchQueries.playedHeroes(user.accountId32),
     matchesService.heroMap(),
-    matchQueries.importStatus(user.accountId32),
-    matchSyncService.policyFor(user.accountId32),
   ]);
-  const sync = status.sync;
 
   const withFilter = (patch: Partial<MatchupsFilter>) => matchupsHref({ ...filter, ...patch });
   const heroOptions = played.map((p) => ({
@@ -75,16 +64,6 @@ export default async function MatchupsPage({ searchParams }: PageProps<"/heroes/
         kicker={t("heroes.own.kicker")}
         title={t("heroes.own.title")}
         description={t("heroes.own.description")}
-        actions={
-          <SyncControl
-            stale={MatchSyncService.isStale(sync, now, syncPolicy)}
-            backfillComplete={sync?.backfillComplete ?? false}
-            backfillCooldownMs={syncPolicy.backfillCooldownMs}
-            recheckMs={SYNC_COOLDOWN_MS}
-            awaitingHistory={status.totals.all === 0}
-            lastSyncedLabel={sync?.lastSyncAt ? formatAgo(sync.lastSyncAt, now) : null}
-          />
-        }
       />
 
       <FilterSheet

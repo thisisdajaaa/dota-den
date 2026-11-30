@@ -5,18 +5,16 @@ import { getT } from "@/common/i18n/server";
 import { plural } from "@/common/i18n/translate";
 import { StatTile } from "@/components/stat-tile";
 import { getCurrentUser } from "@/modules/identity";
-import { MatchSyncService, SYNC_COOLDOWN_MS, matchSyncService } from "@/modules/matches";
 import type { DashboardFilter } from "@/modules/matches/domain/read-models";
 import { matchQueries, matchesService } from "@/modules/matches";
 import { playersService } from "@/modules/players";
 import { summarizeMatches } from "@/modules/matches/domain/match-summary";
 import { DashboardFilters } from "@/modules/matches/ui/dashboard-filters";
-import { formatAgo, formatPercent } from "@/modules/matches/ui/format";
+import { formatPercent } from "@/modules/matches/ui/format";
 import { FormStrip } from "@/modules/matches/ui/form-strip";
 import { PlayerBanner } from "@/modules/matches/ui/player-banner";
 import { QueueSplitCard } from "@/modules/matches/ui/queue-split-card";
 import { RecentMatchesCard } from "@/modules/matches/ui/recent-matches-card";
-import { SyncControl } from "@/modules/matches/ui/sync-control";
 import { HeroPoolCard } from "@/modules/matches/ui/hero-pool-card";
 import { getViewerTimeZone } from "@/common/http/request-context";
 import { medalService } from "@/modules/mmr";
@@ -79,8 +77,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const queries = matchQueries;
   const owner = { userId: user.id, accountId32: user.accountId32 };
   const timeZone = getViewerTimeZone();
-  const [status, dashView, quick, heroes, latestSession, tz, notify, checklist, syncPolicy] =
-    await Promise.all([
+  const [status, dashView, quick, heroes, latestSession, tz, notify, checklist] = await Promise.all(
+    [
       queries.importStatus(user.accountId32),
       queries.dashboardView(user.accountId32, filter, now, RECENT_MATCHES),
       // The saved copy when there is one: the banner doesn't wait on OpenDota.
@@ -97,9 +95,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           onboardingService.checklist({ ...owner, createdAt: user.createdAt }, zone.timeZone),
         )
         .catch(() => null),
-      // Plus priority sync: the page schedules the next chunk with the player's own cooldown.
-      matchSyncService.policyFor(user.accountId32),
-    ]);
+    ],
+  );
   // Optional: the stop-loss line on the latest session card (hidden if it can't be read).
   const stopLoss = latestSession
     ? await sessionService.stopLoss(owner, latestSession.session, now).catch(() => null)
@@ -135,17 +132,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const promptYear = yearPromptFor(dayKeyFormatter(tz.timeZone)(now));
 
   const banner = (
-    <PlayerBanner profile={profile} accountId32={user.accountId32} signature={signature}>
-      <SyncControl
-        stale={MatchSyncService.isStale(sync, now, syncPolicy)}
-        backfillComplete={sync?.backfillComplete ?? false}
-        backfillCooldownMs={syncPolicy.backfillCooldownMs}
-        // No games yet: check as often as an import does, so they show up soon after arriving.
-        recheckMs={hasAnyMatches ? SYNC_COOLDOWN_MS : syncPolicy.backfillCooldownMs}
-        awaitingHistory={!hasAnyMatches}
-        lastSyncedLabel={sync?.lastSyncAt ? formatAgo(sync.lastSyncAt, now) : null}
-      />
-    </PlayerBanner>
+    <PlayerBanner profile={profile} accountId32={user.accountId32} signature={signature} />
   );
   const goals = (
     <Suspense fallback={null}>

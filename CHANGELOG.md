@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-11-30
+
+- Match sync is on every page: the sync status and "Sync now" sit in the sidebar (on phones, a button in the top bar), and importing keeps going while you move around the app
+
 ## 2026-11-29
 
 - Your deaths (/heroes/deaths, free): deaths per game (in wins and in losses), deaths before 10:00, when a hero first kills you, how many of your deaths were to heroes, deaths per 10 minutes in each part of the game, and the enemy heroes that kill you most, from the kill logs of your latest parsed games

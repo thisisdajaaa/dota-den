@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SyncControl } from "@/modules/matches/ui/sync-control";
+import { SyncControl, SyncProvider } from "@/modules/matches/ui/sync-control";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
@@ -23,13 +23,42 @@ const props = {
 function renderControl(overrides: Partial<typeof props> = {}) {
   return render(
     <TooltipProvider>
-      <SyncControl {...props} {...overrides} />
+      <SyncProvider {...props} {...overrides}>
+        <SyncControl />
+      </SyncProvider>
     </TooltipProvider>,
   );
 }
 
 describe("SyncControl", () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it("shows nothing outside the shell's sync provider", () => {
+    const { container } = render(<SyncControl />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("compact: the status stays readable to screen readers", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        envelope(200, {
+          success: true,
+          message: "Matches synced",
+          data: { fetched: 0, inserted: 0, backfillComplete: true },
+        }),
+      ),
+    );
+    render(
+      <TooltipProvider>
+        <SyncProvider {...props}>
+          <SyncControl compact />
+        </SyncProvider>
+      </TooltipProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Synced 2m ago"));
+    expect(screen.getByRole("button", { name: "Sync now" })).toBeInTheDocument();
+  });
 
   it("reads the summary from the envelope: a finished history stays idle", async () => {
     const fetch = vi.fn(async () =>
