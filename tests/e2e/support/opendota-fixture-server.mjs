@@ -1768,6 +1768,37 @@ const STEAM_PRESENCE = {
 /** Steam answers 401 for a private friend list: every identity not listed above. */
 function steamRoute(url) {
   if (!url.pathname.startsWith("/steam/")) return null;
+  // Dota news: Steam's public news API (no key).
+  if (url.pathname === "/steam/ISteamNews/GetNewsForApp/v2/") {
+    return {
+      status: 200,
+      body: {
+        appnews: {
+          appid: 570,
+          newsitems: [
+            {
+              gid: "5001",
+              title: "Fixture Winter Update",
+              url: "https://store.steampowered.com/news/app/570/view/5001",
+              date: NOW - 2 * DAY,
+              feedname: "steam_community_announcements",
+              contents:
+                "[img]{STEAM_CLAN_IMAGE}/3703047/fixture.png[/img][p]The [b]Winter Update[/b] is here &amp; brings new heroes.[/p][list][*]New map[*]New items[/list]",
+            },
+            {
+              gid: "5002",
+              title: "Fixture Gameplay Patch 7.99",
+              url: "https://store.steampowered.com/news/app/570/view/5002",
+              date: NOW - 5 * DAY,
+              feedname: "steam_community_announcements",
+              contents: "Gameplay Patch 7.99 is now live. https://www.dota2.com/patches/7.99",
+            },
+            { gid: "bad", title: "Not a post" },
+          ],
+        },
+      },
+    };
+  }
   if (url.searchParams.get("key") !== STEAM_KEY) return { status: 403, body: {} };
   if (url.pathname === "/steam/ISteamUser/GetFriendList/v1/") {
     const friends = STEAM_FRIENDS[url.searchParams.get("steamid") ?? ""];

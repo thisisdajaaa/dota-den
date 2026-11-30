@@ -9,6 +9,7 @@ test("filtered and paged public pages name one canonical URL", async ({ page, ba
     ["/patches?cursor=7.41", "/patches"],
     ["/players", "/players"],
     ["/live", "/live"],
+    ["/news", "/news"],
     ["/guides", "/guides"],
   ]) {
     await page.goto(path);

@@ -24,6 +24,7 @@ const PUBLIC = [
   "/draft/challenges",
   "/guides",
   "/live",
+  "/news",
   "/privacy",
 ];
 const SIGNED_IN = [

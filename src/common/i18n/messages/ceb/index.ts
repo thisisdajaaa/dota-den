@@ -31,6 +31,7 @@ import { presence } from "./presence";
 import { email } from "./email";
 import { plus } from "./plus";
 import { ask } from "./ask";
+import { news } from "./news";
 
 /** Every namespace of the ceb messages. Each feature owns one file in this folder. */
 export const messages = {
@@ -67,4 +68,5 @@ export const messages = {
   email,
   plus,
   ask,
+  news,
 };

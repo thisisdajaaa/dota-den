@@ -16,6 +16,7 @@ export const common = {
     guides: "Guides",
     players: "Players",
     patches: "Patches",
+    news: "News",
     draft: "Draft",
     live: "Live",
     leaderboards: "Leaderboards",
