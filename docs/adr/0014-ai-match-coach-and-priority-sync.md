@@ -213,3 +213,10 @@ denies), and the game length. Kill logs name heroes by internal name, so the ext
 hero catalog as well as the item catalog; without it the run stops ("no_catalog") rather than store
 a game without deaths. Without every enemy's kill log, deaths stay null, never guessed. "Your
 deaths" (/heroes/deaths, free) reads them. Schema 7, refetched like the earlier schemas.
+
+## Addendum (2026-11-30): farm at 10:00 in match extras
+
+Match extras also keep the player's last hits, denies and gold earned at 10:00 from the parsed
+per-minute series, with the most last hits at 10:00 among the enemies in their lane (null when
+roaming, in the jungle or with nobody across the lane). Games shorter than 10 minutes store none.
+"Your laning" (/heroes/laning, free) reads them. Schema 8, refetched like the earlier schemas.

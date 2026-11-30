@@ -10,6 +10,7 @@ import {
   laneOpponents,
   teamGold,
   deathsOf,
+  lane10Of,
   lanePartners,
   matchExtrasFrom,
   type MatchExtras,
@@ -211,6 +212,30 @@ describe("match extras (domain)", () => {
     expect(matchExtrasFrom(d, game, isItem)?.deaths).toBeNull();
   });
 
+  it("keeps your farm at 10:00 and the best lane opponent's last hits", () => {
+    const you = player(1, { laning: laning({ lastHitsAt10: 44, deniesAt10: 6, goldAt10: 4_200 }) });
+    const ally = player(2, { laning: laning({ lastHitsAt10: 60 }) });
+    const opp = player(129, { laning: laning({ lastHitsAt10: 38 }) });
+    const opp2 = player(130, { laning: laning({ lastHitsAt10: 12 }) });
+    const roamer = player(131, { laning: laning({ lastHitsAt10: 70, roaming: true }) });
+    const mid = player(132, { laning: laning({ lane: 2, lastHitsAt10: 80 }) });
+    expect(lane10Of([you, ally, opp, opp2, roamer, mid], you)).toEqual({
+      lastHits: 44,
+      denies: 6,
+      gold: 4_200,
+      opponentLastHits: 38,
+    });
+    // Nobody across the lane, or roaming: no comparison. Under 10 minutes: nothing.
+    expect(lane10Of([you, mid], you)?.opponentLastHits).toBeNull();
+    const roam = player(3, { laning: laning({ roaming: true }) });
+    expect(lane10Of([roam, opp], roam)?.opponentLastHits).toBeNull();
+    const short = player(4, { laning: laning({ lastHitsAt10: null }) });
+    expect(lane10Of([short, opp], short)).toBeNull();
+    const game = { accountId32: 0, heroId: 101, side: "radiant" as const, result: "win" as const };
+    expect(matchExtrasFrom(detail([you, opp]), game, isItem)?.lane10?.lastHits).toBe(44);
+    expect(matchExtrasFrom(detail([you, opp], false), game, isItem)?.lane10).toBeNull();
+  });
+
   it("finds you by account, else by hero and side; unparsed games have no extras", () => {
     const you = player(1, {
       accountId32: 42,
@@ -273,6 +298,7 @@ describe("MatchExtrasService", () => {
       lanesForAccount: async () => [],
       wardsForAccount: async () => [],
       deathsForAccount: async () => [],
+      laneFarmForAccount: async () => [],
       parsedGamesOnHero: async () => 3,
       exportForOwner: async () => [],
       deleteForOwner: async () => saved.length,

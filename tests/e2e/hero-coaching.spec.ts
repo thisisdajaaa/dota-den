@@ -156,4 +156,22 @@ test("a hero page shows what works for you, then your timings and lanes as games
   await expect(killers.getByRole("listitem").first()).toContainText("7 kills in 7 games");
   await expect(killers.getByRole("listitem").nth(1)).toContainText("6 kills in 3 games");
   await expect(page.getByRole("region", { name: "When you die" })).toBeVisible();
+
+  // Your laning (free): 50 last hits at 10:00 in each game, level with the best lane opponent.
+  await page.goto("/heroes/laning");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your laning");
+  const lane = page.getByRole("region", { name: "Your laning at a glance" });
+  await expect(lane).toContainText("Last hits at 10:0050");
+  await expect(lane).toContainText("5 denies · 4500 gold earned");
+  await expect(lane).toContainText("Ahead of your lane opponent0%");
+  await expect(lane).toContainText("typical gap 0");
+  await expect(lane).toContainText("Lane results7W 0E 3L");
+  await expect(lane).toContainText("lane efficiency 80%");
+  await expect(lane).toContainText("Needs 15 parsed games (10 so far)");
+  const roles = page.getByRole("region", { name: "By lane role" });
+  await expect(roles.getByRole("listitem")).toHaveCount(1);
+  await expect(roles).toContainText("50 last hits · 4500 gold");
+  const chart = page.getByRole("region", { name: "Game by game" });
+  await expect(chart.getByRole("listitem")).toHaveCount(10);
+  await expect(chart.getByRole("listitem").first()).toContainText("lane opponent 50");
 });

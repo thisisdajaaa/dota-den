@@ -6,6 +6,7 @@ through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Pl
 
 ## 2026-11-30
 
+- Your laning (/heroes/laning, free): your last hits, denies and gold at 10:00, how often you out-farm your best lane opponent and by how much, lane results, your numbers by lane role, your last 10 games against the ones before, and last hits game by game, from your latest parsed games
 - Match sync is on every page: the sync status and "Sync now" sit at the top right of every page (on phones, a button in the top bar), and importing keeps going while you move around the app
 
 ## 2026-11-29
