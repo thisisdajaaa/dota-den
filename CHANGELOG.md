@@ -6,7 +6,7 @@ through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Pl
 
 ## 2026-11-30
 
-- Match sync is on every page: the sync status and "Sync now" sit in the sidebar (on phones, a button in the top bar), and importing keeps going while you move around the app
+- Match sync is on every page: the sync status and "Sync now" sit at the top right of every page (on phones, a button in the top bar), and importing keeps going while you move around the app
 
 ## 2026-11-29
 
