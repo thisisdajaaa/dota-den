@@ -6,6 +6,7 @@ import type {
   MatchExtrasStore,
   PendingExtras,
   StoredDeathGame,
+  StoredLaneFarmGame,
   StoredLane,
   StoredWardGame,
 } from "../matches.ports";
@@ -20,10 +21,10 @@ export interface MatchExtrasDoc extends MatchExtras {
 
 /**
  * 2: lanePartnerHeroIds. 3: side and wards. 4: runes. 5: laneOpponentHeroIds. 6: teamGold.
- * 7: deaths. Parsed games stored before are fetched again, after new games, within the same
+ * 7: deaths. 8: lane10. Parsed games stored before are fetched again, after new games, within the same
  * daily cap.
  */
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 export const matchExtrasId = (accountId32: number, matchId: string) => `${accountId32}:${matchId}`;
 
 /** Extras from parsed replays (one document per player and match), each fetched once. */
@@ -259,6 +260,48 @@ export class MatchExtrasRepository implements MatchExtrasStore {
               startedAt: d.startedAt,
               result: d.result,
               deaths: d.deaths,
+            },
+          ]
+        : [],
+    );
+  }
+
+  /** Your farm at 10:00 in your latest stored parsed games that have it, newest first. */
+  async laneFarmForAccount(accountId32: number, limit: number): Promise<StoredLaneFarmGame[]> {
+    const docs = await (
+      await this.col()
+    )
+      .find(
+        { accountId32, parsed: true, lane10: { $type: "object" } },
+        {
+          projection: {
+            _id: 0,
+            matchId: 1,
+            heroId: 1,
+            startedAt: 1,
+            result: 1,
+            laneRole: 1,
+            efficiencyPct: 1,
+            laneResult: 1,
+            lane10: 1,
+          },
+        },
+      )
+      .sort({ startedAt: -1 })
+      .limit(limit)
+      .toArray();
+    return docs.flatMap((d) =>
+      d.lane10
+        ? [
+            {
+              matchId: d.matchId,
+              heroId: d.heroId,
+              startedAt: d.startedAt,
+              result: d.result,
+              laneRole: d.laneRole ?? null,
+              efficiencyPct: d.efficiencyPct ?? null,
+              laneResult: d.laneResult ?? null,
+              lane10: d.lane10,
             },
           ]
         : [],

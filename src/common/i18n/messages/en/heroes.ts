@@ -270,6 +270,53 @@ export const heroes = {
     footnote:
       "Read from the kill logs in your parsed replays; nothing is estimated. A kill by a summon or illusion counts for its hero when the replay says so, otherwise under the rest.",
   },
+  laning: {
+    metaTitle: "Your laning",
+    link: "Your laning",
+    kicker: "Your heroes",
+    title: "Your laning",
+    description:
+      "Your last hits, denies and gold at 10:00 against your lane opponents, from your latest parsed games.",
+    none: "No parsed games with laning data yet. Your parsed games are read a few a day (Plus: up to 100 a day), so this fills over the next days; open a match and use “Get detailed stats” to have its replay parsed.",
+    gamesRead: "From {games}: your latest parsed games that reached 10:00.",
+    tiles: {
+      label: "Your laning at a glance",
+      lastHits: "Last hits at 10:00",
+      lastHitsDetail: "{denies} denies · {gold} gold earned (typical game)",
+      few: "Needs {min} games ({n} so far)",
+      vsOpponent: "Ahead of your lane opponent",
+      vsOpponentDetail: "More last hits at 10:00 than their best farmer; typical gap {gap}",
+      vsOpponentFew: "Needs {min} games with a lane opponent ({n} so far)",
+      lanes: "Lane results",
+      lanesValue: "{won}W {even}E {lost}L",
+      lanesDetail: "By gold at 10:00 against your lane; lane efficiency {pct}%",
+      lanesDetailPlain: "By gold at 10:00 against your lane",
+      trend: "Last 10 games",
+      trendDetail: "Last hits at 10:00; {earlier} in the {games} before",
+      trendFew: "Needs {need} parsed games ({n} so far)",
+    },
+    roles: {
+      title: "By lane role",
+      description: "Typical last hits and gold at 10:00 in each role (jungle left out).",
+      row: "{lastHits} last hits · {gold} gold",
+      few: "needs {min} games",
+      safe: "Safe lane",
+      mid: "Mid",
+      off: "Off lane",
+    },
+    chart: {
+      title: "Game by game",
+      description:
+        "Last hits at 10:00 in your latest {n} games, oldest on the left. The white line is your best-farming lane opponent.",
+      you: "Your last hits",
+      opponent: "Best lane opponent",
+      bar: "{date}, {hero}: {lastHits} last hits at 10:00",
+      vs: "lane opponent {opp}",
+      noOpponent: "no lane opponent",
+    },
+    footnote:
+      "Read from the per-minute numbers in your parsed replays; nothing is estimated. Your lane opponent is the enemy in your lane with the most last hits at 10:00; roaming and jungle games have none.",
+  },
   splits: {
     metaTitle: "Your splits",
     link: "Your splits",

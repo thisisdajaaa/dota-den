@@ -171,6 +171,11 @@ export class MatchExtrasService {
     return this.deps.store.deathsForAccount(accountId32, limit);
   }
 
+  /** Farm at 10:00 from your latest stored parsed games ("Your laning"). */
+  async laneFarm(accountId32: number, limit: number) {
+    return this.deps.store.laneFarmForAccount(accountId32, limit);
+  }
+
   async exportMyData(owner: DataOwner) {
     return { matchExtras: await this.deps.store.exportForOwner(owner) };
   }

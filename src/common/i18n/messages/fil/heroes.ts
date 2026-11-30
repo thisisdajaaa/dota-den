@@ -277,6 +277,54 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Binasa mula sa mga kill log ng mga parsed mong replay; walang hinulaan. Ang patay ng summon o illusion ay binibilang sa hero nito kapag sinasabi ng replay, kung hindi ay sa iba.",
   },
+  laning: {
+    metaTitle: "Ang laning mo",
+    link: "Ang laning mo",
+    kicker: "Mga hero mo",
+    title: "Ang laning mo",
+    description:
+      "Ang last hit, deny at gold mo sa 10:00 laban sa mga kalaban mo sa lane, mula sa mga pinakabago mong parsed na laro.",
+    none: "Wala pang parsed na laro na may laning data. Ilang parsed na laro ang binabasa bawat araw (Plus: hanggang 100 bawat araw), kaya mapupuno ito sa mga susunod na araw; buksan ang isang laban at pindutin ang “Get detailed stats” para ma-parse ang replay nito.",
+    gamesRead: "Mula sa {games}: ang mga pinakabago mong parsed na laro na umabot ng 10:00.",
+    tiles: {
+      label: "Buod ng laning mo",
+      lastHits: "Last hit sa 10:00",
+      lastHitsDetail: "{denies} deny · {gold} gold na nakuha (karaniwang laro)",
+      few: "Kailangan ng {min} laro ({n} sa ngayon)",
+      vsOpponent: "Lamang sa kalaban sa lane",
+      vsOpponentDetail:
+        "Mas maraming last hit sa 10:00 kaysa sa pinakamagaling nilang mag-farm; karaniwang agwat {gap}",
+      vsOpponentFew: "Kailangan ng {min} laro na may kalaban sa lane ({n} sa ngayon)",
+      lanes: "Resulta ng lane",
+      lanesValue: "{won}W {even}E {lost}L",
+      lanesDetail: "Batay sa gold sa 10:00 laban sa lane mo; lane efficiency {pct}%",
+      lanesDetailPlain: "Batay sa gold sa 10:00 laban sa lane mo",
+      trend: "Huling 10 laro",
+      trendDetail: "Last hit sa 10:00; {earlier} sa {games} bago nito",
+      trendFew: "Kailangan ng {need} parsed na laro ({n} sa ngayon)",
+    },
+    roles: {
+      title: "Ayon sa lane role",
+      description: "Karaniwang last hit at gold sa 10:00 sa bawat role (hindi kasama ang jungle).",
+      row: "{lastHits} last hit · {gold} gold",
+      few: "kailangan ng {min} laro",
+      safe: "Safe lane",
+      mid: "Mid",
+      off: "Off lane",
+    },
+    chart: {
+      title: "Bawat laro",
+      description:
+        "Last hit sa 10:00 sa huling {n} laro mo, pinakaluma sa kaliwa. Ang puting linya ay ang kalaban mo sa lane na pinakamaraming na-farm.",
+      you: "Ang last hit mo",
+      opponent: "Pinakamagaling na kalaban sa lane",
+      bar: "{date}, {hero}: {lastHits} last hit sa 10:00",
+      vs: "kalaban sa lane {opp}",
+      noOpponent: "walang kalaban sa lane",
+    },
+    footnote:
+      "Binasa mula sa mga bilang bawat minuto sa mga parsed mong replay; walang hinulaan. Ang kalaban mo sa lane ay ang kalaban sa lane mo na may pinakamaraming last hit sa 10:00; walang ganito sa mga larong nag-roam o nag-jungle ka.",
+  },
   splits: {
     metaTitle: "Iyong splits",
     link: "Iyong splits",
