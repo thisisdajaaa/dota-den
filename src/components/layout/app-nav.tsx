@@ -7,6 +7,7 @@ import { useT } from "@/common/i18n/client";
 import type { Messages } from "@/common/i18n/messages";
 import type { Translator } from "@/common/i18n/translate";
 import {
+  Newspaper,
   BookOpenText,
   BotMessageSquare,
   CalendarRange,
@@ -45,6 +46,7 @@ export type NavKey =
   | "guides"
   | "players"
   | "patches"
+  | "news"
   | "draft"
   | "leaderboards"
   | "live"
@@ -72,6 +74,7 @@ const ITEMS: NavItem[] = [
   { key: "guides", href: "/guides", icon: GraduationCap, auth: false, group: "tools" },
   { key: "players", href: "/players", icon: Users, auth: false, group: "community" },
   { key: "patches", href: "/patches", icon: BookOpenText, auth: false, group: "tools" },
+  { key: "news", href: "/news", icon: Newspaper, auth: false, group: "tools" },
   { key: "draft", href: "/draft", icon: Swords, auth: false, group: "tools" },
   { key: "live", href: "/live", icon: Radio, auth: false, group: "tools" },
   { key: "leaderboards", href: "/leaderboards", icon: Trophy, auth: true, group: "community" },

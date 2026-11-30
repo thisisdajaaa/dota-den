@@ -22,6 +22,7 @@ describe("buildSitemap", () => {
       "https://example.com/draft",
       "https://example.com/draft/challenges",
       "https://example.com/live",
+      "https://example.com/news",
       "https://example.com/players",
       "https://example.com/privacy",
       "https://example.com/terms",
@@ -45,7 +46,7 @@ describe("buildSitemap", () => {
 
   it("still lists the public pages when the hero catalog and patches are unavailable", () => {
     expect(buildSitemap({ baseUrl: "https://example.com", heroIds: [], patches: [] })).toHaveLength(
-      12,
+      13,
     );
   });
 });
