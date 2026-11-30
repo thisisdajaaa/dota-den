@@ -13,6 +13,11 @@ const PLAYER_ORIGINS = ["https://player.twitch.tv", "https://player.kick.com"] a
 const IMAGE_SOURCES = [
   "https://cdn.cloudflare.steamstatic.com",
   "https://avatars.steamstatic.com",
+  // Images in Valve's Dota 2 announcements (Dota news).
+  "https://clan.akamai.steamstatic.com",
+  "https://clan.fastly.steamstatic.com",
+  "https://shared.akamai.steamstatic.com",
+  "https://shared.fastly.steamstatic.com",
   // Rank medal artwork as served by OpenDota.
   "https://www.opendota.com",
   // Twitch avatars and previews (static-cdn.jtvnw.net) and Kick's (images/files.kick.com).

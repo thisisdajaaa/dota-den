@@ -45,6 +45,7 @@ const ENABLED: readonly NavKey[] = [
   "guides",
   "players",
   "patches",
+  "news",
   "draft",
   "live",
   "leaderboards",

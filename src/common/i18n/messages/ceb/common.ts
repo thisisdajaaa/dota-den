@@ -18,6 +18,7 @@ export const common: MessageTree<typeof en> = {
     guides: "Mga giya",
     players: "Mga player",
     patches: "Mga patch",
+    news: "Balita",
     draft: "Draft",
     live: "Live",
     leaderboards: "Leaderboards",

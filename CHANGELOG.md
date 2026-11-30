@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-01
+
+- Dota news (/news, free, in the menu): Valve's latest official Dota 2 announcements (updates, events, patches) with their lead image and a short excerpt, linking to the full post on Steam; refreshed every half hour
+
 ## 2026-11-30
 
 - Your laning (/heroes/laning, free): your last hits, denies and gold at 10:00, how often you out-farm your best lane opponent and by how much, lane results, your numbers by lane role, your last 10 games against the ones before, and last hits game by game, from your latest parsed games

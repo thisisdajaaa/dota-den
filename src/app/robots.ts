@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/meta", "/guides", "/patches", "/draft", "/live"],
+        allow: ["/", "/meta", "/guides", "/patches", "/draft", "/live", "/news"],
         disallow: [
           "/players/",
           "/matches/",
