@@ -114,7 +114,20 @@ jobs:
       - name: Deploy
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt $([ "$IS_PROD" = "true" ] && echo --prod) --token="$VERCEL_TOKEN")
+          # Vercel sometimes never answers the "create deployment" call after the upload (the
+          # CLI then fails with "fetch failed" after 5 minutes). Give each try 4 minutes, try 3
+          # times, and send later tries as one archive.
+          prod=$([ "$IS_PROD" = "true" ] && echo --prod || true)
+          url=""
+          for try in 1 2 3; do
+            archive=$([ "$try" -gt 1 ] && echo --archive=tgz || true)
+            if url=$(timeout 240 vercel deploy --prebuilt $prod $archive --token="$VERCEL_TOKEN"); then
+              break
+            fi
+            url=""
+            echo "::warning::Deploy try $try failed; retrying."
+          done
+          [ -n "$url" ] || { echo "::error::Deploy failed after 3 tries."; exit 1; }
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "public_url=$PUBLIC_URL" >> "$GITHUB_OUTPUT"
           echo "Deployed $url"
