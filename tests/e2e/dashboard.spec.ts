@@ -160,6 +160,10 @@ test("sync waits out a busy OpenDota and tries again by itself", async ({ page }
   // pause this one. Don't rely on the sync on load either: press "Sync now" once it's free.
   await page.goto("/api/v1/auth/steam/login?as=76561197960456999");
   await expect(page).toHaveURL(/\/dashboard$/);
+  // The on-load sync (no history yet, so it runs) has answered: the next request is the press.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Waiting for OpenDota to fetch your history" }),
+  ).toBeVisible({ timeout: 20_000 });
   const syncNow = page.getByRole("button", { name: "Sync now" });
   await expect(syncNow).toBeEnabled({ timeout: 20_000 });
   const before = calls;
