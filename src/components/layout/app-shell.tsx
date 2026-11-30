@@ -6,7 +6,15 @@ import { SteamIcon } from "@/components/icons/steam-icon";
 import { InstallButton } from "@/components/pwa";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/modules/identity";
+import {
+  MatchSyncService,
+  SYNC_COOLDOWN_MS,
+  matchQueries,
+  matchSyncService,
+} from "@/modules/matches";
 import { parseRankTier } from "@/modules/matches/domain/rank-tier";
+import { formatAgo } from "@/modules/matches/ui/format";
+import { SyncControl, SyncProvider } from "@/modules/matches/ui/sync-control";
 import { RankMedal, rankLabel } from "@/modules/matches/ui/rank-medal";
 import { askService } from "@/modules/assistant";
 import { AskFab } from "@/modules/assistant/ui/ask-fab";
@@ -89,6 +97,30 @@ async function SkipLink() {
   );
 }
 
+/** What the shell's match sync starts from; null when it can't be read (no sync shown). */
+async function syncSetup(accountId32: number) {
+  try {
+    const now = new Date();
+    const [status, policy] = await Promise.all([
+      matchQueries.importStatus(accountId32),
+      matchSyncService.policyFor(accountId32),
+    ]);
+    const { sync } = status;
+    const hasAnyMatches = status.totals.all > 0;
+    return {
+      stale: MatchSyncService.isStale(sync, now, policy),
+      backfillComplete: sync?.backfillComplete ?? false,
+      backfillCooldownMs: policy.backfillCooldownMs,
+      // No games yet: check as often as an import does, so they show up soon after arriving.
+      recheckMs: hasAnyMatches ? SYNC_COOLDOWN_MS : policy.backfillCooldownMs,
+      awaitingHistory: !hasAnyMatches,
+      lastSyncedLabel: sync?.lastSyncAt ? formatAgo(sync.lastSyncAt, now) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Signed in: sidebar (desktop) or top bar + bottom tabs (mobile).
  * Guests: a simple top header. Same content area for both.
@@ -132,11 +164,12 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
   // The saved copy when there is one, so no page waits on OpenDota for the sidebar; it's
   // refreshed once the page is sent.
-  const [{ profile, saved }, tz, isPlus] = await Promise.all([
+  const [{ profile, saved }, tz, isPlus, sync] = await Promise.all([
     playersService.quickProfile(user.accountId32),
     getViewerTimeZone(),
     // Chrome must never fail a page: no badge when the lookup fails.
     plusService.isPlus(user.id).catch(() => false),
+    syncSetup(user.accountId32),
   ]);
   const nav = navFor(user, onSale || isPlus);
   if (saved)
@@ -153,7 +186,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     </span>
   );
 
-  return (
+  const shell = (
     <>
       <SkipLink />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.06] bg-background/60 backdrop-blur-xl lg:flex">
@@ -166,6 +199,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="shrink-0 space-y-2 border-t border-white/[0.06] bg-background/80 px-4 py-3">
           <InstallButton className="w-full gap-2" />
+          {/* One sync for every page: it keeps importing while you move around the app. */}
+          <SyncControl />
           <div className="flex items-center gap-3">
             {avatar}
             <div className="min-w-0 flex-1">
@@ -193,7 +228,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <Brand />
         <div className="ml-auto flex items-center gap-1">
           <InstallButton className="mr-1 h-8 gap-1.5 px-2 text-xs" />
-          {isPlus && <PlusBadge className="mr-1" />}
+          <SyncControl compact />
+          {/* Narrow phones: the badge gives way to the sync button (it's on the account page too). */}
+          {isPlus && <PlusBadge className="mr-1 max-[399px]:hidden" />}
           {avatar}
           <SignOutButton />
         </div>
@@ -220,4 +257,5 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       <TimeZoneSync current={tz.known ? tz.timeZone : null} />
     </>
   );
+  return sync ? <SyncProvider {...sync}>{shell}</SyncProvider> : shell;
 }

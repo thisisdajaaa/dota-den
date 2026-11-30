@@ -55,7 +55,7 @@ test("opt in, confirm by email, then unsubscribe signed-out", async ({ page, bro
   // Opening the link does nothing until the button is pressed (mail scanners open links too).
   await page.goto(linkIn(confirmation, "/email/confirm"));
   await page.getByRole("button", { name: "Confirm" }).click();
-  await expect(page.getByRole("status")).toContainText("Confirmed.");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Confirmed.");
 
   await page.goto("/account");
   await expect(card.getByRole("status")).toContainText(

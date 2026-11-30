@@ -2,7 +2,7 @@
 
 import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { ApiClientError, apiRequest } from "@/common/http/api-client";
@@ -24,11 +24,21 @@ const UNAVAILABLE_RETRY_MS = 90_000;
 /** Another sync is running: a sync takes seconds, so look again soon. */
 const BUSY_RECHECK_MS = 5_000;
 
+interface SyncState {
+  status: Status;
+  label: string;
+  syncNow: () => void;
+}
+
+const SyncContext = createContext<SyncState | null>(null);
+
 /**
- * Keeps the signed-in player's matches fresh without a button press:
- * syncs on mount when stale, then keeps importing older history until complete.
+ * Keeps the signed-in player's matches fresh without a button press: syncs on mount when stale,
+ * then keeps importing older history until complete. Mounted once in the app shell, so the sync
+ * keeps going across pages; `SyncControl` shows it wherever it's placed.
  */
-export function SyncControl({
+export function SyncProvider({
+  children,
   stale,
   backfillComplete,
   backfillCooldownMs,
@@ -36,6 +46,7 @@ export function SyncControl({
   awaitingHistory,
   lastSyncedLabel,
 }: {
+  children: React.ReactNode;
   stale: boolean;
   backfillComplete: boolean;
   backfillCooldownMs: number;
@@ -58,6 +69,9 @@ export function SyncControl({
   // Another tab's sync was running when this one asked: show its result once it's done.
   const behind = useRef(false);
   const started = useRef(false);
+  // A sync already ran (a press can land before the on-load sync) or is running right now.
+  const ran = useRef(false);
+  const inFlight = useRef(false);
   // Timers call through this ref so a scheduled retry always runs the latest `sync`.
   const syncRef = useRef<(manual: boolean) => Promise<void>>(async () => {});
 
@@ -67,6 +81,18 @@ export function SyncControl({
   };
 
   async function sync(manual: boolean) {
+    // One request at a time: a second one would only get "busy" and race the first's result.
+    if (inFlight.current) return;
+    inFlight.current = true;
+    ran.current = true;
+    try {
+      await runSync(manual);
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  async function runSync(manual: boolean) {
     if (timer.current) clearTimeout(timer.current);
     // Pressing "Sync now" starts the automatic retries over.
     if (manual) retries.current = 0;
@@ -156,6 +182,7 @@ export function SyncControl({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    if (ran.current) return;
     if (stale) void syncRef.current(false);
     else if (!backfillComplete) schedule(backfillCooldownMs);
     else if (awaitingHistory) schedule(backfillCooldownMs); // cooldown reply reschedules precisely
@@ -184,37 +211,84 @@ export function SyncControl({
               : t("matches.sync.notSynced");
 
   return (
-    // A soft backdrop keeps the status readable over the banner's hero art.
-    <div className="flex items-center gap-1 rounded-full bg-background/75 py-0.5 pr-0.5 pl-3 text-xs text-muted-foreground ring-1 ring-white/[0.06] backdrop-blur">
-      <span className="flex items-center gap-2" role="status" aria-live="polite">
-        <span
-          aria-hidden
-          className={cn(
-            "size-1.5 rounded-full",
-            status === "syncing" || status === "waiting" || status === "busy"
-              ? "animate-pulse bg-gold"
-              : status === "error"
-                ? "bg-loss"
-                : "bg-win",
+    <SyncContext.Provider value={{ status, label, syncNow: () => void sync(true) }}>
+      {children}
+    </SyncContext.Provider>
+  );
+}
+
+function StatusDot({ status, className }: { status: Status; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "block size-1.5 shrink-0 rounded-full",
+        className,
+        status === "syncing" || status === "waiting" || status === "busy"
+          ? "animate-pulse bg-gold"
+          : status === "error"
+            ? "bg-loss"
+            : "bg-win",
+      )}
+    />
+  );
+}
+
+/**
+ * The sync status and a "Sync now" button. `compact` shows only the dot and the button (the
+ * status stays readable to screen readers and in the tooltip).
+ */
+export function SyncControl({ compact = false }: { compact?: boolean }) {
+  const t = useT();
+  const sync = useContext(SyncContext);
+  if (!sync) return null;
+  const { status, label, syncNow } = sync;
+  const button = (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn("relative shrink-0", compact ? "size-9" : "size-7")}
+          onClick={syncNow}
+          disabled={status === "syncing"}
+          aria-label={t("matches.sync.syncNow")}
+        >
+          <RefreshCw className={cn("size-3.5", status === "syncing" && "animate-spin")} />
+          {compact && (
+            <StatusDot
+              status={status}
+              className="absolute top-1.5 right-1.5 size-2 ring-2 ring-background"
+            />
           )}
-        />
-        {label}
-      </span>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7"
-            onClick={() => void sync(true)}
-            disabled={status === "syncing"}
-            aria-label={t("matches.sync.syncNow")}
-          >
-            <RefreshCw className={cn("size-3.5", status === "syncing" && "animate-spin")} />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{t("matches.sync.syncNow")}</TooltipContent>
-      </Tooltip>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{compact ? label : t("matches.sync.syncNow")}</TooltipContent>
+    </Tooltip>
+  );
+  const statusText = (
+    <span
+      className={cn("flex min-w-0 items-center gap-2", compact && "sr-only")}
+      role="status"
+      aria-live="polite"
+    >
+      <StatusDot status={status} />
+      <span className="truncate">{label}</span>
+    </span>
+  );
+  // Compact (phone top bar): just the button, with the status dot on its corner.
+  if (compact)
+    return (
+      <>
+        {statusText}
+        {button}
+      </>
+    );
+  return (
+    // A soft backdrop keeps the status readable over busy backgrounds.
+    <div className="flex min-w-0 items-center gap-1 rounded-full bg-background/75 py-0.5 pr-0.5 pl-3 text-xs text-muted-foreground ring-1 ring-white/[0.06] backdrop-blur">
+      {statusText}
+      {button}
     </div>
   );
 }

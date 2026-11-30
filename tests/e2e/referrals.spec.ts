@@ -41,11 +41,15 @@ test("a friend signs in through an invite: once their games import, both get a w
   await friend.goto(login(steamId, path));
   await expect(friend).toHaveURL(new RegExp(`${path}$`));
 
-  // Claimed before any games are imported: it waits for them.
+  // The app's sync starts importing on any page, so the claim either waits for the 10 games
+  // or, once they're in, settles straight away.
   await friend.getByRole("button", { name: "Claim your week of Plus" }).click();
-  await expect(friend.getByRole("status")).toContainText("Your week starts once 10 of your games");
+  await expect(friend.getByRole("main").getByRole("status")).toContainText(
+    /Your week starts once 10 of your games|Done: you both have a week of Plus/,
+  );
+  // Make sure the games are in (the app's own sync may have just run: cooldown or busy is fine).
   const sync = await friend.request.post("/api/v1/me/matches/sync", { headers: { origin } });
-  expect(sync.status()).toBe(200);
+  expect([200, 409, 429]).toContain(sync.status());
   // The dashboard visit gives both weeks (after its response).
   await friend.goto("/dashboard");
   await expect(async () => {
