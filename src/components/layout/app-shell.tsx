@@ -199,8 +199,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="shrink-0 space-y-2 border-t border-white/[0.06] bg-background/80 px-4 py-3">
           <InstallButton className="w-full gap-2" />
-          {/* One sync for every page: it keeps importing while you move around the app. */}
-          <SyncControl />
           <div className="flex items-center gap-3">
             {avatar}
             <div className="min-w-0 flex-1">
@@ -237,6 +235,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex flex-1 flex-col lg:pl-64">
+        {/* One sync for every page, top right like a header's status line (phones: top bar).
+            Outside <main>, so the page's own status messages stay the only ones in it. */}
+        <div className="relative mx-auto hidden h-0 w-full max-w-6xl lg:block">
+          <SyncControl className="absolute top-1.5 right-10" />
+        </div>
         <main
           id="main"
           className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"

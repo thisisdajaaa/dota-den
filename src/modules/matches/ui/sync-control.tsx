@@ -238,7 +238,13 @@ function StatusDot({ status, className }: { status: Status; className?: string }
  * The sync status and a "Sync now" button. `compact` shows only the dot and the button (the
  * status stays readable to screen readers and in the tooltip).
  */
-export function SyncControl({ compact = false }: { compact?: boolean }) {
+export function SyncControl({
+  compact = false,
+  className,
+}: {
+  compact?: boolean;
+  className?: string;
+}) {
   const t = useT();
   const sync = useContext(SyncContext);
   if (!sync) return null;
@@ -285,8 +291,7 @@ export function SyncControl({ compact = false }: { compact?: boolean }) {
       </>
     );
   return (
-    // A soft backdrop keeps the status readable over busy backgrounds.
-    <div className="flex min-w-0 items-center gap-1 rounded-full bg-background/75 py-0.5 pr-0.5 pl-3 text-xs text-muted-foreground ring-1 ring-white/[0.06] backdrop-blur">
+    <div className={cn("flex min-w-0 items-center gap-1 text-xs text-muted-foreground", className)}>
       {statusText}
       {button}
     </div>
