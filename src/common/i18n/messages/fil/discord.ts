@@ -23,9 +23,10 @@ export const discord: MessageTree<typeof en> = {
     record: "{wins}W {losses}L",
     footer: "Mula sa public match data na in-import mo sa Dota Den.",
     boardTitle: "Ranked wins ngayong linggo",
-    boardFooter: "Mga naka-link na miyembrong gumamit ng /den sa server na ito. Huling 7 araw.",
+    boardFooter:
+      "Mga naka-link na miyembrong may pampublikong Dota Den profile at gumamit ng /den sa server na ito. Huling 7 araw.",
     boardEmpty:
-      "Wala pang ranked game ngayong linggo mula sa mga naka-link na miyembro rito. Lalabas ang mga miyembro kapag ginamit nila ang /den sa server na ito.",
+      "Wala pang ranked game ngayong linggo mula sa mga naka-link na miyembro rito. Lalabas ang mga miyembro kapag ginamit nila ang /den sa server na ito, kung pampubliko ang kanilang Dota Den profile (Leaderboards → “Ipakita ako sa mga board na Lahat”).",
     coach: {
       title: "AI coach · {hero}",
       strength: "Lakas",

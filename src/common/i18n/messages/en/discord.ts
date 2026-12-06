@@ -20,9 +20,10 @@ export const discord = {
     record: "{wins}W {losses}L",
     footer: "From public match data you imported on Dota Den.",
     boardTitle: "Ranked wins this week",
-    boardFooter: "Linked members who've used /den in this server. Last 7 days.",
+    boardFooter:
+      "Linked members with a public Dota Den profile who've used /den in this server. Last 7 days.",
     boardEmpty:
-      "No ranked games this week from linked members here yet. Members show up after they use /den in this server.",
+      "No ranked games this week from linked members here yet. Members show up after they use /den in this server, if their Dota Den profile is public (Leaderboards → “Show me on the Everyone boards”).",
     coach: {
       title: "AI coach · {hero}",
       strength: "Strength",

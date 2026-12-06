@@ -122,14 +122,13 @@ Every one of these is required for new code:
   guest work.
 - **Low:** IP-keyed rate limits trusted `x-forwarded-for`. Fixed with `clientIp()`.
 - **Hardening:** the scripts, connections and forms half of the CSP is now enforced.
+- **Privacy:** `/den leaderboard` lists only linked members whose Dota Den profile is public
+  (the owner's choice), so a private profile's record stays private on Discord too.
 - **Cost:** site-wide links prefetch on intent, a firewall rule stops the scraper, and robots
   turns away Meta's AI crawler.
 
 ## Open
 
-- `/den leaderboard` lists the weekly record of every linked member who used the bot in that
-  server, whatever their profile visibility. This is a product decision for the owner (already
-  on the open list): show only members with public profiles, or keep it as is.
 - The rate limiter falls back to per-instance memory when Redis is down. This is a deliberate
   fail-open choice for availability.
 - The MMR screenshot size check reads `content-length`, so a chunked upload skips it. Vercel's

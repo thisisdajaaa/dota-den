@@ -340,9 +340,12 @@ export class DiscordBotService {
     t: Translate,
     say: (content: string, ephemeral?: boolean) => BotReply,
   ): Promise<BotReply> {
-    // Only in a server, among linked members who've used the bot there.
+    // Only in a server, among linked members who've used the bot there and whose Dota Den
+    // profile is public: a private profile's record stays private on Discord too.
     if (!i.guild_id) return say(t("discord.bot.serverOnly"));
-    const members = await this.deps.links.inGuild(i.guild_id, LEADERBOARD_MEMBERS);
+    const linked = await this.deps.links.inGuild(i.guild_id, LEADERBOARD_MEMBERS);
+    const open = await this.deps.features.publicUsers(linked.map((m) => m.userId));
+    const members = linked.filter((m) => open.has(m.userId));
     const withGames = await Promise.all(
       members.map(async (m) => ({
         discordId: m.discordId,

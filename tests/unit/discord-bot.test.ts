@@ -408,6 +408,7 @@ function features(over: Partial<BotFeatures> = {}): BotFeatures {
     games: async () => [g(1, true, 74), g(2, false, 74)],
     heroes: async () => HEROES,
     userLanguage: async () => null,
+    publicUsers: async (ids) => new Set(ids),
     setLanguage: async () => {},
     isPlus: async () => true,
     coach: async () => ({ kind: "no_match" }),
@@ -488,6 +489,11 @@ describe("DiscordBotService", () => {
     const { reply } = await bot().handle(command("leaderboard"));
     const embed = (reply.data!.embeds as { description: string }[])[0];
     expect(embed.description).toContain("**Ana\\_\\***");
+    // A private profile stays off the board.
+    const priv = await bot({ features: features({ publicUsers: async () => new Set() }) }).handle(
+      command("leaderboard"),
+    );
+    expect(content(priv.reply)).toContain("discord.bot.boardEmpty");
     const dm = await bot().handle(command("leaderboard", [], { guild_id: undefined }));
     expect(content(dm.reply)).toContain("discord.bot.serverOnly");
   });
@@ -897,6 +903,7 @@ describe("AppBotFeatures (the site's services, shared quotas)", () => {
     latestMatchId: async () => "8000000001",
     heroes: async () => HEROES,
     userLanguage: async () => null,
+    publicUsers: async () => new Set<string>(),
     setLanguage: async () => {},
     isPlus: async () => true,
     coachEnabled: () => true,

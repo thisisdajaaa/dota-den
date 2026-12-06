@@ -159,6 +159,12 @@ const botFeatures = new AppBotFeatures({
     return latest?.matchId ?? null;
   },
   heroes: botHeroes,
+  publicUsers: async (userIds) =>
+    new Set(
+      (await usersService.findByIds([...userIds]))
+        .filter((u) => u.settings.profileVisibility === "public")
+        .map((u) => u.id),
+    ),
   userLanguage: async (userId) =>
     (await usersService.findByIds([userId]))[0]?.settings.language ?? null,
   setLanguage: async (userId, locale) => {
