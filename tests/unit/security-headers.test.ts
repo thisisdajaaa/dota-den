@@ -25,7 +25,7 @@ describe("security headers", () => {
     });
     expect(headers["Content-Security-Policy-Report-Only"]).toBeTruthy();
     expect(headers["Content-Security-Policy"]).toBe(
-      "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src https://player.twitch.tv https://player.kick.com https://www.twitch.tv; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     );
   });
 

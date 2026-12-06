@@ -2,6 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { ValidationError } from "@/common/errors/app-error";
 import { handler } from "@/common/http/controller";
+import { clientIp } from "@/common/http/rate-limit";
 import { ServiceResponse } from "@/common/http/service-response";
 import { requireUser } from "@/modules/identity";
 import { CheckoutBodySchema, ReferralClaimBodySchema } from "./schemas/plus.schema";
@@ -111,11 +112,6 @@ export class PlusController {
       return ServiceResponse.success(result, "Webhook received");
     },
   );
-}
-
-/** The buyer's IP as our host saw it (Vercel sets x-forwarded-for), when there is one. */
-function clientIp(req: Request): string | null {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
 
 function withNoStore(res: NextResponse): NextResponse {

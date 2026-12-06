@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionCheckMemo } from "@/common/providers/session-lane";
 
+// No Redis: the per-session share uses the in-memory limiter.
+vi.mock("@/common/cache/redis", () => ({ getRedis: () => null }));
+
 // The request's cookies, set per test (a guest page view, a QStash delivery, a cron run…).
 let sessionCookie: string | undefined;
 vi.mock("next/headers", () => ({
@@ -12,7 +15,8 @@ vi.mock("next/headers", () => ({
 
 const { asBackgroundWork, asGuestWork, isBackgroundWork } =
   await import("@/common/providers/background-work");
-const { lane, registerSessionVerifier } = await import("@/common/providers/shared-gateway-options");
+const { lane, registerSessionVerifier, MEMBER_SESSION_CALLS } =
+  await import("@/common/providers/shared-gateway-options");
 
 const REAL = "real-session-token";
 const verify = vi.fn(async (token: string) => token === REAL);
@@ -38,6 +42,17 @@ describe("OpenDota budget lane", () => {
     expect(await lane()).toBe("member");
     expect(await lane()).toBe("member");
     expect(verify).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves a session past its share of member calls to the guest share", async () => {
+    sessionCookie = "busy-session-token";
+    registerSessionVerifier(async () => true);
+    for (let i = 0; i < MEMBER_SESSION_CALLS.limit; i++) expect(await lane()).toBe("member");
+    expect(await lane()).toBe("guest");
+    // Other sessions keep their own share.
+    sessionCookie = REAL;
+    registerSessionVerifier(verify);
+    expect(await lane()).toBe("member");
   });
 
   it("trusts the cookie when the session store can't be reached", async () => {
