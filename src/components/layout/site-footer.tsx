@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/intent-link";
 import { useT } from "@/common/i18n/client";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { BrandMark } from "./brand-mark";
