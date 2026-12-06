@@ -28,6 +28,9 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
         ],
       },
+      // Meta's AI crawler (not its link-preview fetcher, facebookexternalhit) walked every
+      // player's preview image, each one rendered on demand: ~40k requests a day.
+      { userAgent: "meta-externalagent", disallow: "/" },
     ],
     host: base,
     sitemap: `${base.replace(/\/+$/, "")}/sitemap.xml`,
