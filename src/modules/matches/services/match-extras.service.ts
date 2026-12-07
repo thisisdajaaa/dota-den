@@ -176,6 +176,11 @@ export class MatchExtrasService {
     return this.deps.store.laneFarmForAccount(accountId32, limit);
   }
 
+  /** Completed items from your latest stored parsed games ("Your items"). */
+  async items(accountId32: number, limit: number) {
+    return this.deps.store.itemsForAccount(accountId32, limit);
+  }
+
   async exportMyData(owner: DataOwner) {
     return { matchExtras: await this.deps.store.exportForOwner(owner) };
   }

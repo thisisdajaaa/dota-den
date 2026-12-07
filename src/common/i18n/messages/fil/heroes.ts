@@ -277,6 +277,40 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Binasa mula sa mga kill log ng mga parsed mong replay; walang hinulaan. Ang patay ng summon o illusion ay binibilang sa hero nito kapag sinasabi ng replay, kung hindi ay sa iba.",
   },
+  myItems: {
+    metaTitle: "Ang mga item mo",
+    link: "Ang mga item mo",
+    kicker: "Mga hero mo",
+    title: "Ang mga item mo",
+    description:
+      "Ang mga item na pinakamadalas mong natatapos sa lahat ng hero mo, kailan mo karaniwang natatapos, at ang record mo kapag mayroon at wala nito.",
+    none: "Wala pang parsed na laro na may item timing. Ilang parsed na laro ang binabasa bawat araw (Plus: hanggang 100 bawat araw), kaya mapupuno ito sa mga susunod na araw; buksan ang isang laban at pindutin ang “Get detailed stats” para ma-parse ang replay nito.",
+    gamesRead: "Mula sa {games}: ang mga pinakabago mong parsed na laro.",
+    tiles: {
+      label: "Buod ng mga item mo",
+      first: "Unang item",
+      firstDetail:
+        "Ang karaniwan mong unang natapos na item, sa {games}; karaniwang tapos sa {time}",
+      firstTime: "Tapos ang unang item",
+      firstTimeDetail: "Karaniwang oras na tapos ang una mong item, anuman ito",
+      perGame: "Item bawat laro",
+      perGameDetail: "Mga natapos na item (walang consumable o parts)",
+      few: "Kailangan ng {min} laro ({n} sa ngayon)",
+    },
+    list: {
+      title: "Ang binubuo mo",
+      description:
+        "Mga item na natapos sa {min}+ sa mga larong ito, pinakamadalas muna: kailan mo karaniwang natatapos at ang win rate mo kapag mayroon at wala nito.",
+      label: "Ang mga pinakamadalas mong buuin na item",
+      none: "Wala pang item na natapos sa {min} o higit pang laro rito.",
+      row: "{games} · karaniwang tapos sa {time}",
+      record: "Win rate kapag mayroon: {with} · kapag wala: {without}",
+      withoutFew: "kulang ang larong wala nito",
+      on: "Karaniwan sa",
+    },
+    footnote:
+      "Binasa mula sa purchase log ng mga parsed mong replay. Ang mayroon at wala ay ugnayan lang sa mga laro mo (may mga hero na mas nananalo at iba ang binibili), hindi patunay na nagpapanalo ang item.",
+  },
   laning: {
     metaTitle: "Ang laning mo",
     link: "Ang laning mo",

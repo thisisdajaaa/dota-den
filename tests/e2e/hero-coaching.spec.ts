@@ -174,4 +174,19 @@ test("a hero page shows what works for you, then your timings and lanes as games
   const chart = page.getByRole("region", { name: "Game by game" });
   await expect(chart.getByRole("listitem")).toHaveCount(10);
   await expect(chart.getByRole("listitem").first()).toContainText("lane opponent 50");
+
+  // Your items (free): the same 10 parsed games. Battle Fury in all 10 (7 won); Manta in the 5
+  // even ones (4 won), and 3 of the 5 without it won.
+  await page.goto("/heroes/items");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your items");
+  const itemTiles = page.getByRole("region", { name: "Your items at a glance" });
+  await expect(itemTiles).toContainText("First itemBattle Fury");
+  await expect(itemTiles).toContainText("in 10 games");
+  const built = page.getByRole("list", { name: "Your most built items" });
+  const bfuryRow = built.getByRole("listitem").filter({ hasText: "Battle Fury" });
+  await expect(bfuryRow).toContainText("10 games");
+  await expect(bfuryRow).toContainText("Win rate with: 70% · without: too few games without it");
+  const mantaRow = built.getByRole("listitem").filter({ hasText: "Manta Style" });
+  await expect(mantaRow).toContainText("5 games");
+  await expect(mantaRow).toContainText("Win rate with: 80% · without: 60%");
 });
