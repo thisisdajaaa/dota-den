@@ -1,5 +1,6 @@
 import type { DeathGame } from "./domain/death-habits";
 import type { LaneFarmGame } from "./domain/lane-farm";
+import type { StoredItems } from "./domain/item-habits";
 import type { WardGame } from "./domain/ward-habits";
 import type { HighRankPosition } from "./domain/build-check";
 import type { LaneGame } from "@/modules/meta/domain/position";
@@ -101,4 +102,6 @@ export interface StoredExtras {
   deaths?(accountId32: number, limit: number): Promise<DeathGame[]>;
   /** Farm at 10:00 from your latest `limit` stored parsed games; absent when not wired. */
   laneFarm?(accountId32: number, limit: number): Promise<LaneFarmGame[]>;
+  /** Completed items from your latest `limit` stored parsed games; absent when not wired. */
+  items?(accountId32: number, limit: number): Promise<StoredItems[]>;
 }

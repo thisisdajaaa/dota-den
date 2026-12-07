@@ -270,6 +270,39 @@ export const heroes = {
     footnote:
       "Read from the kill logs in your parsed replays; nothing is estimated. A kill by a summon or illusion counts for its hero when the replay says so, otherwise under the rest.",
   },
+  myItems: {
+    metaTitle: "Your items",
+    link: "Your items",
+    kicker: "Your heroes",
+    title: "Your items",
+    description:
+      "The items you finish most across your heroes, when you usually finish them, and your record with and without them.",
+    none: "No parsed games with item timings yet. Your parsed games are read a few a day (Plus: up to 100 a day), so this fills over the next days; open a match and use “Get detailed stats” to have its replay parsed.",
+    gamesRead: "From {games}: your latest parsed games.",
+    tiles: {
+      label: "Your items at a glance",
+      first: "First item",
+      firstDetail: "Your usual first finished item, in {games}; typically done at {time}",
+      firstTime: "First item done",
+      firstTimeDetail: "Typical time your first item is finished, whatever it is",
+      perGame: "Items per game",
+      perGameDetail: "Finished items (no consumables or parts)",
+      few: "Needs {min} games ({n} so far)",
+    },
+    list: {
+      title: "What you build",
+      description:
+        "Items finished in {min}+ of these games, most built first: when you usually finish them and your win rate with and without them.",
+      label: "Your most built items",
+      none: "No item finished in {min} or more of these games yet.",
+      row: "{games} · usually done at {time}",
+      record: "Win rate with: {with} · without: {without}",
+      withoutFew: "too few games without it",
+      on: "Mostly on",
+    },
+    footnote:
+      "Read from the purchase logs in your parsed replays. With and without are correlations in your games (some heroes win more and buy different items), not proof that an item wins games.",
+  },
   laning: {
     metaTitle: "Your laning",
     link: "Your laning",

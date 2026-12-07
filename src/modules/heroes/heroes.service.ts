@@ -26,6 +26,7 @@ import {
   type WardHabits,
 } from "./domain/ward-habits";
 import { runeHabits, type RuneHabits } from "./domain/rune-habits";
+import { ITEM_GAMES_LIMIT, itemHabits, type ItemHabits } from "./domain/item-habits";
 import { LANE_GAMES_LIMIT, laneFarm, type LaneFarm } from "./domain/lane-farm";
 import { DEATH_GAMES_LIMIT, deathHabits, type DeathHabits } from "./domain/death-habits";
 import { lineupProgress, ownMatchups } from "./domain/own-matchups";
@@ -277,6 +278,24 @@ export class HeroesService {
     const games = (await this.deps.extras.laneFarm?.(accountId32, LANE_GAMES_LIMIT)) ?? [];
     return laneFarm(
       opts.heroId === undefined ? games : games.filter((g) => g.heroId === opts.heroId),
+    );
+  }
+
+  /**
+   * Your items: what you build across your heroes, when, and your record with and without it,
+   * from your latest parsed games (optionally on one hero). Reads stored extras only.
+   */
+  async items(accountId32: number, opts: { heroId?: number } = {}): Promise<ItemHabits> {
+    const stored = (await this.deps.extras.items?.(accountId32, ITEM_GAMES_LIMIT)) ?? [];
+    const mine =
+      opts.heroId === undefined ? stored : stored.filter((g) => g.heroId === opts.heroId);
+    return itemHabits(
+      mine.map((g) => ({
+        heroId: g.heroId,
+        result: g.result,
+        startedAt: g.startedAt,
+        items: g.itemTimings,
+      })),
     );
   }
 }

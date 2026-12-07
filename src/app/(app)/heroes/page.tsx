@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChartColumn, Coins, Eye, Gauge, Skull, Swords } from "lucide-react";
+import { ChartColumn, Coins, Eye, Gauge, Package, Skull, Swords } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { getT } from "@/common/i18n/server";
@@ -93,6 +93,13 @@ export default async function HeroesPage() {
               >
                 <Coins aria-hidden className="size-4" />
                 {t("heroes.laning.link")}
+              </Link>
+              <Link
+                href="/heroes/items"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
+              >
+                <Package aria-hidden className="size-4" />
+                {t("heroes.myItems.link")}
               </Link>
             </>
           )

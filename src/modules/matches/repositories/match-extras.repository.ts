@@ -6,6 +6,7 @@ import type {
   MatchExtrasStore,
   PendingExtras,
   StoredDeathGame,
+  StoredItemGame,
   StoredLaneFarmGame,
   StoredLane,
   StoredWardGame,
@@ -306,6 +307,29 @@ export class MatchExtrasRepository implements MatchExtrasStore {
           ]
         : [],
     );
+  }
+
+  /** Completed items in your latest stored parsed games that have any, newest first. */
+  async itemsForAccount(accountId32: number, limit: number): Promise<StoredItemGame[]> {
+    const docs = await (
+      await this.col()
+    )
+      .find(
+        { accountId32, parsed: true, "itemTimings.0": { $exists: true } },
+        {
+          projection: { _id: 0, matchId: 1, heroId: 1, startedAt: 1, result: 1, itemTimings: 1 },
+        },
+      )
+      .sort({ startedAt: -1 })
+      .limit(limit)
+      .toArray();
+    return docs.map((d) => ({
+      matchId: d.matchId,
+      heroId: d.heroId,
+      startedAt: d.startedAt,
+      result: d.result,
+      itemTimings: d.itemTimings ?? [],
+    }));
   }
 
   async parsedGamesOnHero(accountId32: number, heroId: number): Promise<number> {
