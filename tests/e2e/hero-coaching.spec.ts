@@ -189,4 +189,22 @@ test("a hero page shows what works for you, then your timings and lanes as games
   const mantaRow = built.getByRole("listitem").filter({ hasText: "Manta Style" });
   await expect(mantaRow).toContainText("5 games");
   await expect(mantaRow).toContainText("Win rate with: 80% · without: 60%");
+
+  // Your benchmarks (free): the same 10 games. Gold better than 80% in the 7 wins and 40% in
+  // the 3 losses (median 80%); damage 30%, 35% at the match's rank.
+  await page.goto("/heroes/benchmarks");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your benchmarks");
+  await expect(
+    page.getByText("Strongest: gold per minute. Room to improve: hero damage per minute."),
+  ).toBeVisible();
+  const pctList = page.getByRole("list", { name: "Your percentiles" });
+  await expect(pctList.getByRole("listitem")).toHaveCount(4);
+  await expect(pctList.getByRole("listitem").filter({ hasText: "Gold per minute" })).toContainText(
+    "better than 80%",
+  );
+  await expect(
+    pctList.getByRole("listitem").filter({ hasText: "Hero damage per minute" }),
+  ).toContainText("better than 30% · 35% at your rank");
+  const byHero = page.getByRole("table", { name: "Your median percentile by hero" });
+  await expect(byHero.getByRole("row", { name: /Anti-Mage/ })).toContainText("1080%60%70%30%");
 });

@@ -36,6 +36,7 @@ import type { DataOwner } from "@/common/privacy/user-data";
 import type { CoachFactSheet, CoachLocale } from "./domain/coach-facts";
 import type { CoachPoint } from "./domain/coach-review";
 import type { MatchDetail } from "./domain/match-detail";
+import type { PlayerBenchmarks } from "./domain/match-performance";
 import type { ExtrasDeaths, ExtrasLane10, ExtrasWard, MatchExtras } from "./domain/match-extras";
 import type { RunePickup } from "./domain/match-runes";
 import type { MatchListFilter } from "./schemas/match-list-filter.schema";
@@ -281,6 +282,15 @@ export interface StoredItemGame {
   itemTimings: MatchExtras["itemTimings"];
 }
 
+/** One stored game's percentiles against others on the hero (for "Your benchmarks"). */
+export interface StoredBenchGame {
+  matchId: string;
+  heroId: number;
+  startedAt: Date;
+  result: MatchExtras["result"];
+  bench: PlayerBenchmarks;
+}
+
 export interface MatchExtrasStore {
   /** Your parsed imported games with no extras stored yet, newest first. */
   pendingParsed(accountId32: number, limit: number): Promise<PendingExtras[]>;
@@ -306,6 +316,8 @@ export interface MatchExtrasStore {
   laneFarmForAccount(accountId32: number, limit: number): Promise<StoredLaneFarmGame[]>;
   /** Completed items from your latest `limit` stored parsed games with any, newest first. */
   itemsForAccount(accountId32: number, limit: number): Promise<StoredItemGame[]>;
+  /** Percentiles from your latest `limit` stored games that have them, newest first. */
+  benchForAccount(accountId32: number, limit: number): Promise<StoredBenchGame[]>;
   /** Your imported games on the hero that OpenDota has parsed (stored or not). */
   parsedGamesOnHero(accountId32: number, heroId: number): Promise<number>;
   exportForOwner(owner: { accountId32: number }): Promise<Array<Record<string, unknown>>>;

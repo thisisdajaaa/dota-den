@@ -60,6 +60,7 @@ export const heroesService = lazy(() => {
       deaths: (accountId32, limit) => matchExtrasService.deaths(accountId32, limit),
       laneFarm: (accountId32, limit) => matchExtrasService.laneFarm(accountId32, limit),
       items: (accountId32, limit) => matchExtrasService.items(accountId32, limit),
+      bench: (accountId32, limit) => matchExtrasService.bench(accountId32, limit),
     },
     // Shared, cached STRATZ aggregates only (one request per hero for everyone).
     builds: { forHero: async (heroId) => (await stratzHeroItems()?.forHero(heroId)) ?? null },

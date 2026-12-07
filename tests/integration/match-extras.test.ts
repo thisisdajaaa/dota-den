@@ -159,6 +159,14 @@ describe("MatchExtrasRepository", () => {
     expect(await repo.laneFarmForAccount(611, 10)).toEqual([
       expect.objectContaining({ matchId: "s", heroId: 1, lane10 }),
     ]);
+
+    // Percentiles: only games stored with them.
+    expect(await repo.benchForAccount(611, 10)).toEqual([]);
+    const bench = { gold_per_min: { raw: 612, pct: 0.83, pctBracket: 0.7 } };
+    await repo.save(extras(611, "s", { bench }), new Date());
+    expect(await repo.benchForAccount(611, 10)).toEqual([
+      expect.objectContaining({ matchId: "s", heroId: 1, bench }),
+    ]);
   });
 
   it("holds an account's run across servers until released or lapsed", async () => {
