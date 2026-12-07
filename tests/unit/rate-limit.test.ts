@@ -41,3 +41,18 @@ describe("rate limiting", () => {
     expect(memoryRateLimit(`m-${Math.random()}`, 1, 1_000)).toBe(true);
   });
 });
+
+describe("clientIp", () => {
+  it("prefers the headers Vercel sets over a client-sent x-forwarded-for", async () => {
+    const { clientIp, clientKey } = await import("@/common/http/rate-limit");
+    const req = (h: Record<string, string>) => new Request("https://x.test/", { headers: h });
+    expect(clientIp(req({ "x-forwarded-for": "6.6.6.6, 1.1.1.1", "x-real-ip": "1.1.1.1" }))).toBe(
+      "1.1.1.1",
+    );
+    expect(
+      clientIp(req({ "x-vercel-forwarded-for": "2.2.2.2", "x-forwarded-for": "6.6.6.6" })),
+    ).toBe("2.2.2.2");
+    expect(clientIp(req({ "x-forwarded-for": "3.3.3.3, 4.4.4.4" }))).toBe("3.3.3.3");
+    expect(clientKey(req({}))).toBe("unknown");
+  });
+});

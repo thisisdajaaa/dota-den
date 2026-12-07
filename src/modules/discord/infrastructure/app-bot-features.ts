@@ -32,6 +32,7 @@ export class AppBotFeatures implements BotFeatures {
       latestMatchId: (accountId32: number) => Promise<string | null>;
       heroes: () => Promise<BotHero[]>;
       userLanguage: (userId: string) => Promise<string | null>;
+      publicUsers: (userIds: readonly string[]) => Promise<ReadonlySet<string>>;
       setLanguage: (userId: string, locale: BotLocale) => Promise<void>;
       isPlus: (userId: string) => Promise<boolean>;
       coachEnabled: () => boolean;
@@ -56,6 +57,9 @@ export class AppBotFeatures implements BotFeatures {
   }
   heroes() {
     return this.deps.heroes();
+  }
+  publicUsers(userIds: readonly string[]) {
+    return this.deps.publicUsers(userIds);
   }
   userLanguage(userId: string) {
     return this.deps.userLanguage(userId);

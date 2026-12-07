@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-06
+
+- Security: a scripted account can no longer use up the site's daily OpenDota budget (each sign-in session has its own share); draft preview images are rate limited; rate limits use the client IP our host sets; the scripts and connections part of the content security policy is enforced; a firewall rule blocks a scraper that drove the Dec 5–6 usage spike; menu and footer links prefetch on hover instead of on every page load ([ADR 0017](docs/adr/0017-security-controls.md))
+
 ## 2026-12-01
 
 - Dota news (/news, free, in the menu): Valve's latest official Dota 2 announcements (updates, events, patches) with their lead image and a short excerpt, linking to the full post on Steam; refreshed every half hour

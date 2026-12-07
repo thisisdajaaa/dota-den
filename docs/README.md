@@ -23,5 +23,6 @@
 | [0006](adr/0006-patch-ingestion.md)             | Patch ingestion from Valve's datafeed                            |
 | [0007](adr/0007-mmr-attribution.md)             | Exact vs estimated MMR attribution                               |
 | [0008](adr/0008-redis-and-background-jobs.md)   | Shared state in Upstash Redis, background jobs in QStash         |
+| [0017](adr/0017-security-controls.md)           | Security controls and abuse limits                               |
 
 The product and engineering spec is `docs/spec.pdf`.

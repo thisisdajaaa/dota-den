@@ -3,7 +3,9 @@ import { env, openDotaBudget } from "@/common/config/env";
 import { logger } from "@/common/logging/logger";
 import { BUDGET_ALERT_SHARE, emitOpsSignal } from "@/common/ops/ops-signals";
 import { cookies } from "next/headers";
+import { createHash } from "node:crypto";
 import { getRedis } from "@/common/cache/redis";
+import { rateLimit } from "@/common/http/rate-limit";
 import { SESSION_COOKIE } from "@/common/http/session-cookie";
 import { markedLane } from "./background-work";
 import type { GatewayOptions } from "./provider-gateway";
@@ -61,7 +63,31 @@ export async function lane(): Promise<"guest" | "member"> {
     return "member";
   }
   if (!token) return "guest";
-  return (await signedIn(token)) ? "member" : "guest";
+  if (!(await signedIn(token))) return "guest";
+  return (await withinSessionShare(token)) ? "member" : "guest";
+}
+
+/**
+ * Upstream calls one sign-in session may bill to the member budget in a window. Far above
+ * real use (an import, a few pages, a coach read), but it stops one scripted account from
+ * walking player or match ids until the whole site's daily budget is gone: past it, that
+ * session's calls fall to the guest share, which has its own cap.
+ */
+export const MEMBER_SESSION_CALLS = { limit: 300, windowMs: 10 * 60_000 } as const;
+let lastOverShareLogAt = 0;
+
+async function withinSessionShare(token: string): Promise<boolean> {
+  const id = createHash("sha256").update(token).digest("hex").slice(0, 24);
+  const ok = await rateLimit(
+    `member-calls:${id}`,
+    MEMBER_SESSION_CALLS.limit,
+    MEMBER_SESSION_CALLS.windowMs,
+  );
+  if (!ok && Date.now() - lastOverShareLogAt > 60_000) {
+    lastOverShareLogAt = Date.now();
+    logger.warn("member_session_over_share", { session: id.slice(0, 8) });
+  }
+  return ok;
 }
 
 /**

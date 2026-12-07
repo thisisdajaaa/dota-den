@@ -87,11 +87,28 @@ export const PERMISSIONS_POLICY = [
 ].join(", ");
 
 /**
- * The part of the policy that is enforced today: no framing, no plugins, no <base> tag
- * rewriting links. None of these can break a page of ours; the full policy above stays
- * report-only until it's been seen not to.
+ * The directives enforced today: where scripts may come from, where the page may connect,
+ * submit forms and open frames or workers, and no framing, plugins or <base> rewriting. These
+ * are what limit an injected script (no foreign script, no sending data to another host).
+ * Images, styles, fonts and media stay report-only in the full policy: a missed image host
+ * would only break a picture, so they're watched first.
  */
-export const ENFORCED_CSP = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+export const ENFORCED_DIRECTIVES = [
+  "script-src",
+  "connect-src",
+  "form-action",
+  "frame-src",
+  "worker-src",
+  "manifest-src",
+  "object-src",
+  "base-uri",
+  "frame-ancestors",
+] as const;
+
+export function enforcedCsp(opts: { dev: boolean }): string {
+  const full = contentSecurityPolicy(opts).split("; ");
+  return ENFORCED_DIRECTIVES.map((d) => full.find((x) => x.startsWith(`${d} `))!).join("; ");
+}
 
 /** The headers for every response. */
 export function securityHeaders(opts: { dev: boolean }): Array<{ key: string; value: string }> {
@@ -104,7 +121,7 @@ export function securityHeaders(opts: { dev: boolean }): Array<{ key: string; va
     // Two years. Browsers ignore it over plain http (local `next start`). No includeSubDomains:
     // other hosts on the domain aren't ours to force onto https.
     { key: "Strict-Transport-Security", value: "max-age=63072000" },
-    { key: "Content-Security-Policy", value: ENFORCED_CSP },
+    { key: "Content-Security-Policy", value: enforcedCsp(opts) },
     { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy(opts) },
   ];
 }
