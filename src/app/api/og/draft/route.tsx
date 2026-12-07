@@ -1,12 +1,31 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import { clientKey, rateLimit } from "@/common/http/rate-limit";
+import { asGuestWork } from "@/common/providers/background-work";
 import { OG, OG_SIZE, OgFrame, OgHero } from "@/components/og/og-frame";
 import { decodeSnapshot, replaySnapshot } from "@/modules/drafts/domain/snapshot";
 import { getAiOpponent } from "@/modules/drafts";
 import { matchesService } from "@/modules/matches";
 
-/** Link preview for a shared draft: both lineups, and the report card when it's finished. */
-export async function GET(req: NextRequest): Promise<ImageResponse> {
+/** Per IP: every distinct snapshot misses the CDN cache and renders (and grades) a draft. */
+const RATE_LIMIT = { limit: 30, windowMs: 60_000 };
+
+/**
+ * GET /api/og/draft?snapshot=…: link preview for a shared draft. Rate limited per IP and run
+ * as guest work, since it's mostly fetched by link-preview bots.
+ */
+export async function GET(req: NextRequest): Promise<Response> {
+  const { limit, windowMs } = RATE_LIMIT;
+  if (!(await rateLimit(`og-draft:${clientKey(req)}`, limit, windowMs)))
+    return new Response("Too many requests", {
+      status: 429,
+      headers: { "retry-after": String(windowMs / 1000), "cache-control": "no-store" },
+    });
+  return asGuestWork(() => render(req));
+}
+
+/** Both lineups, and the report card when it's finished. */
+async function render(req: NextRequest): Promise<ImageResponse> {
   const raw = req.nextUrl.searchParams.get("snapshot") ?? "";
   const heroes = await matchesService.heroMap();
   const decoded = raw.length <= 2_000 ? decodeSnapshot(raw) : null;

@@ -25,9 +25,9 @@ export const discord: MessageTree<typeof en> = {
     footer: "Gikan sa public match data nga imong gi-import sa Dota Den.",
     boardTitle: "Ranked wins karong semanaha",
     boardFooter:
-      "Mga naka-link nga miyembro nga migamit og /den niini nga server. Ulahing 7 ka adlaw.",
+      "Mga naka-link nga miyembro nga publiko ang Dota Den profile ug migamit og /den niini nga server. Ulahing 7 ka adlaw.",
     boardEmpty:
-      "Wala pay ranked game karong semanaha gikan sa mga naka-link nga miyembro diri. Mogawas ang mga miyembro kung mogamit sila og /den niini nga server.",
+      "Wala pay ranked game karong semanaha gikan sa mga naka-link nga miyembro diri. Mogawas ang mga miyembro kung mogamit sila og /den niini nga server, kung publiko ang ilang Dota Den profile (Leaderboards → “Ipakita ko sa mga board nga Tanan”).",
     coach: {
       title: "AI coach · {hero}",
       strength: "Kusog",

@@ -119,6 +119,21 @@ export async function rateLimit(
   });
 }
 
+/**
+ * The client's IP as our host saw it. Vercel sets `x-real-ip` and `x-vercel-forwarded-for`
+ * itself (a client can't forge them); a client-sent `x-forwarded-for` is only a last resort for
+ * other hosts and local runs.
+ */
+export function clientIp(req: Request): string | null {
+  const h = req.headers;
+  const first = (v: string | null) => v?.split(",")[0]?.trim() || null;
+  return (
+    first(h.get("x-real-ip")) ??
+    first(h.get("x-vercel-forwarded-for")) ??
+    first(h.get("x-forwarded-for"))
+  );
+}
+
 export function clientKey(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  return clientIp(req) ?? "unknown";
 }

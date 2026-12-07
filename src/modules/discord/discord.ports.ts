@@ -255,6 +255,8 @@ export interface BotFeatures {
   games(accountId32: number): Promise<BotGame[]>;
   heroes(): Promise<BotHero[]>;
   userLanguage(userId: string): Promise<string | null>;
+  /** Of these users, the ones whose Dota Den profile is public (the leaderboard shows only them). */
+  publicUsers(userIds: readonly string[]): Promise<ReadonlySet<string>>;
   setLanguage(userId: string, locale: BotLocale): Promise<void>;
   isPlus(userId: string): Promise<boolean>;
   /** The coach review of a match (the latest one when null); stored reviews are reused. */
