@@ -280,6 +280,40 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Gibasa gikan sa mga kill log sa imong parsed nga mga replay; walay gitag-an. Ang patay sa summon o illusion giihap sa hero niini kung giingon sa replay, kung dili sa uban.",
   },
+  myItems: {
+    metaTitle: "Imong mga item",
+    link: "Imong mga item",
+    kicker: "Imong mga hero",
+    title: "Imong mga item",
+    description:
+      "Ang mga item nga kanunay nimong mahuman sa tanan nimong hero, kanus-a nimo kasagaran mahuman, ug imong record kung naa ug wala niini.",
+    none: "Wala pay parsed nga dula nga adunay item timing. Pipila ka parsed nga dula ang gibasa matag adlaw (Plus: hangtod 100 matag adlaw), busa mapuno kini sa sunod nga mga adlaw; ablihi ang usa ka match ug pindota ang “Get detailed stats” aron ma-parse ang replay niini.",
+    gamesRead: "Gikan sa {games}: imong pinakabag-ong parsed nga dula.",
+    tiles: {
+      label: "Sumaryo sa imong mga item",
+      first: "Unang item",
+      firstDetail:
+        "Imong kasagarang unang nahuman nga item, sa {games}; kasagaran mahuman sa {time}",
+      firstTime: "Nahuman ang unang item",
+      firstTimeDetail: "Kasagarang oras nga mahuman ang imong unang item, bisan unsa pa kini",
+      perGame: "Item matag dula",
+      perGameDetail: "Mga nahuman nga item (walay consumable o parts)",
+      few: "Kinahanglan og {min} ka dula ({n} pa karon)",
+    },
+    list: {
+      title: "Ang imong gibuhat",
+      description:
+        "Mga item nga nahuman sa {min}+ niini nga mga dula, ang kanunay una: kanus-a nimo kasagaran mahuman ug imong win rate kung naa ug wala niini.",
+      label: "Imong kanunay nga gibuhat nga mga item",
+      none: "Wala pay item nga nahuman sa {min} o labaw pa niini nga mga dula.",
+      row: "{games} · kasagaran mahuman sa {time}",
+      record: "Win rate kung naa: {with} · kung wala: {without}",
+      withoutFew: "kulang ang dula nga wala niini",
+      on: "Kasagaran sa",
+    },
+    footnote:
+      "Gibasa gikan sa purchase log sa imong parsed nga replay. Ang naa ug wala kay kalambigitan lang sa imong mga dula (adunay mga hero nga mas modaog ug lahi ang paliton), dili pruweba nga ang item ang nagpadaog.",
+  },
   laning: {
     metaTitle: "Imong laning",
     link: "Imong laning",

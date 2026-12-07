@@ -299,6 +299,7 @@ describe("MatchExtrasService", () => {
       wardsForAccount: async () => [],
       deathsForAccount: async () => [],
       laneFarmForAccount: async () => [],
+      itemsForAccount: async () => [],
       parsedGamesOnHero: async () => 3,
       exportForOwner: async () => [],
       deleteForOwner: async () => saved.length,

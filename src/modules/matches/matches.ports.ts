@@ -272,6 +272,15 @@ export interface StoredLaneFarmGame {
   lane10: ExtrasLane10;
 }
 
+/** One stored parsed game's completed items (for "Your items"). */
+export interface StoredItemGame {
+  matchId: string;
+  heroId: number;
+  startedAt: Date;
+  result: MatchExtras["result"];
+  itemTimings: MatchExtras["itemTimings"];
+}
+
 export interface MatchExtrasStore {
   /** Your parsed imported games with no extras stored yet, newest first. */
   pendingParsed(accountId32: number, limit: number): Promise<PendingExtras[]>;
@@ -295,6 +304,8 @@ export interface MatchExtrasStore {
   deathsForAccount(accountId32: number, limit: number): Promise<StoredDeathGame[]>;
   /** Farm at 10:00 from your latest `limit` stored parsed games that have it, newest first. */
   laneFarmForAccount(accountId32: number, limit: number): Promise<StoredLaneFarmGame[]>;
+  /** Completed items from your latest `limit` stored parsed games with any, newest first. */
+  itemsForAccount(accountId32: number, limit: number): Promise<StoredItemGame[]>;
   /** Your imported games on the hero that OpenDota has parsed (stored or not). */
   parsedGamesOnHero(accountId32: number, heroId: number): Promise<number>;
   exportForOwner(owner: { accountId32: number }): Promise<Array<Record<string, unknown>>>;
