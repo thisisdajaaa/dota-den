@@ -33,7 +33,7 @@ export default async function ItemsPage({
   const t = await getT();
   const heroId = parseHero((await searchParams).hero);
 
-  const [played, heroes, items, farm] = await Promise.all([
+  const [played, heroes, items, habits] = await Promise.all([
     matchQueries.playedHeroes(user.accountId32),
     matchesService.heroMap(),
     matchesService.itemMap(),
@@ -64,7 +64,7 @@ export default async function ItemsPage({
       {heroOptions.length > 0 && (
         <HeroFilter options={heroOptions} value={heroId} hrefFor={hrefFor} />
       )}
-      {farm.games === 0 ? (
+      {habits.games === 0 ? (
         <p role="status" className="panel p-5 text-sm text-muted-foreground">
           {t("heroes.myItems.none")}
         </p>
@@ -72,10 +72,10 @@ export default async function ItemsPage({
         <>
           <p className="text-sm">
             {t("heroes.myItems.gamesRead", {
-              games: plural(t, "heroes.counts.games", farm.games),
+              games: plural(t, "heroes.counts.games", habits.games),
             })}
           </p>
-          <ItemHabitsView habits={farm} heroes={heroes} items={items} />
+          <ItemHabitsView habits={habits} heroes={heroes} items={items} />
           <p className="text-xs text-muted-foreground">{t("heroes.myItems.footnote")}</p>
         </>
       )}

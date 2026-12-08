@@ -5,6 +5,7 @@ import type { MatchExtras } from "../domain/match-extras";
 import type {
   MatchExtrasStore,
   PendingExtras,
+  StoredBenchGame,
   StoredDeathGame,
   StoredItemGame,
   StoredLaneFarmGame,
@@ -22,10 +23,10 @@ export interface MatchExtrasDoc extends MatchExtras {
 
 /**
  * 2: lanePartnerHeroIds. 3: side and wards. 4: runes. 5: laneOpponentHeroIds. 6: teamGold.
- * 7: deaths. 8: lane10. Parsed games stored before are fetched again, after new games, within the same
+ * 7: deaths. 8: lane10. 9: bench. Parsed games stored before are fetched again, after new games, within the same
  * daily cap.
  */
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 export const matchExtrasId = (accountId32: number, matchId: string) => `${accountId32}:${matchId}`;
 
 /** Extras from parsed replays (one document per player and match), each fetched once. */
@@ -330,6 +331,33 @@ export class MatchExtrasRepository implements MatchExtrasStore {
       result: d.result,
       itemTimings: d.itemTimings ?? [],
     }));
+  }
+
+  /** Your percentiles in your latest stored games that have them, newest first. */
+  async benchForAccount(accountId32: number, limit: number): Promise<StoredBenchGame[]> {
+    const docs = await (
+      await this.col()
+    )
+      .find(
+        { accountId32, bench: { $type: "object" } },
+        { projection: { _id: 0, matchId: 1, heroId: 1, startedAt: 1, result: 1, bench: 1 } },
+      )
+      .sort({ startedAt: -1 })
+      .limit(limit)
+      .toArray();
+    return docs.flatMap((d) =>
+      d.bench
+        ? [
+            {
+              matchId: d.matchId,
+              heroId: d.heroId,
+              startedAt: d.startedAt,
+              result: d.result,
+              bench: d.bench,
+            },
+          ]
+        : [],
+    );
   }
 
   async parsedGamesOnHero(accountId32: number, heroId: number): Promise<number> {

@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-08
+
+- Your benchmarks (/heroes/benchmarks, free): how your gold, XP, last hits, damage, tower damage and healing compare with other players' games on the same heroes (OpenDota's percentiles, also at your rank when available), your strongest and weakest stat, your last 10 games against the ones before, and each hero you play often
+
 ## 2026-12-07
 
 - Your items (/heroes/items, free): across all your heroes, the items you finish most, when you usually finish them, your usual first item, and your win rate in games with and without each item, from your latest 100 parsed games

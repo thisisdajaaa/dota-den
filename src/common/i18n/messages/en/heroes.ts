@@ -303,6 +303,44 @@ export const heroes = {
     footnote:
       "Read from the purchase logs in your parsed replays. With and without are correlations in your games (some heroes win more and buy different items), not proof that an item wins games.",
   },
+  myBench: {
+    metaTitle: "Your benchmarks",
+    link: "Your benchmarks",
+    kicker: "Your heroes",
+    title: "Your benchmarks",
+    description:
+      "How your gold, XP, last hits and damage compare with other players' games on the same heroes, from your latest analysed games.",
+    none: "No games with benchmarks yet. They're read with your parsed games, a few a day (Plus: up to 100 a day), so this fills over the next days; open a match and use “Get detailed stats” to have its replay parsed.",
+    gamesRead: "From {games}: your latest analysed games.",
+    strongest: "Strongest:",
+    weakest: "Room to improve:",
+    stats: {
+      title: "Across your heroes",
+      description:
+        "Your typical (median) percentile: the share of games on the same hero you beat. 50% is the middle.",
+      label: "Your percentiles",
+      betterThan: "better than {pct}%",
+      atRank: " · {pct}% at your rank",
+      few: "Needs {min} games ({n} so far)",
+      trend: "Last 10 games: {recent}% · before: {earlier}%",
+      bar: "{stat}: better than {pct}% of games on your heroes",
+    },
+    heroes: {
+      title: "By hero",
+      description:
+        "Heroes with {min} or more of these games: your median percentile for each stat.",
+      caption: "Your median percentile by hero",
+      hero: "Hero",
+      games: "Games",
+      gold: "Gold",
+      xp: "XP",
+      lastHits: "Last hits",
+      damage: "Damage",
+      none: "No hero has {min} of these games yet.",
+    },
+    footnote:
+      "Percentiles are OpenDota's, against recent public games on each hero (and at the match's rank when it gives one). Per-minute numbers depend on role and game length: a support's gold is low by design.",
+  },
   laning: {
     metaTitle: "Your laning",
     link: "Your laning",

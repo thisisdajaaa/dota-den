@@ -1,3 +1,4 @@
+import type { BenchGame } from "./domain/my-benchmarks";
 import type { DeathGame } from "./domain/death-habits";
 import type { LaneFarmGame } from "./domain/lane-farm";
 import type { StoredItems } from "./domain/item-habits";
@@ -104,4 +105,6 @@ export interface StoredExtras {
   laneFarm?(accountId32: number, limit: number): Promise<LaneFarmGame[]>;
   /** Completed items from your latest `limit` stored parsed games; absent when not wired. */
   items?(accountId32: number, limit: number): Promise<StoredItems[]>;
+  /** Percentiles from your latest `limit` stored games; absent when not wired. */
+  bench?(accountId32: number, limit: number): Promise<BenchGame[]>;
 }
