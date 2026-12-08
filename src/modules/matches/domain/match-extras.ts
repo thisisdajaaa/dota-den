@@ -3,6 +3,7 @@
  * item, lane role, lane efficiency and the lane result. They come from the match's parsed
  * replay; anything the replay doesn't have stays null, never estimated.
  */
+import { performanceLines, type PlayerBenchmarks } from "./match-performance";
 import type { MatchDetail, MatchPlayer } from "./match-detail";
 import type { WardKind } from "./match-map";
 import type { RunePickup } from "./match-runes";
@@ -129,6 +130,16 @@ export function lane10Of(players: readonly Lane10Player[], you: Lane10Player): E
   };
 }
 
+/** The usable percentiles from OpenDota's benchmarks (clamped, finite); null when there are none. */
+export function benchOf(b: PlayerBenchmarks | null | undefined): PlayerBenchmarks | null {
+  const lines = performanceLines(b);
+  return lines.length === 0
+    ? null
+    : Object.fromEntries(
+        lines.map((l) => [l.stat, { raw: l.raw, pct: l.pct, pctBracket: l.pctBracket }]),
+      );
+}
+
 /** Your team's gold lead over a game (your side's view of the gold curve). */
 export interface TeamGold {
   at20: number | null;
@@ -207,6 +218,11 @@ export interface MatchExtras {
    * shorter games. Missing on games stored before we kept it.
    */
   lane10?: ExtrasLane10 | null;
+  /**
+   * OpenDota's percentiles for your numbers against other games on the hero (and at the match's
+   * rank when given); null when it gave none. Missing on games stored before we kept it.
+   */
+  bench?: PlayerBenchmarks | null;
 }
 
 type LanePlayer = Pick<MatchPlayer, "playerSlot" | "laning">;
@@ -339,5 +355,6 @@ export function matchExtrasFrom(
     runes: laning?.runes ? laning.runes.slice(0, EXTRAS_MAX_RUNES) : null,
     deaths: laning && heroKeys ? deathsOf(detail.players, you, heroKeys, detail.durationSec) : null,
     lane10: laning ? lane10Of(detail.players, you) : null,
+    bench: benchOf(you.benchmarks),
   };
 }

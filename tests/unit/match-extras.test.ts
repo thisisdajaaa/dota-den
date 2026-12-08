@@ -11,6 +11,7 @@ import {
   teamGold,
   deathsOf,
   lane10Of,
+  benchOf,
   lanePartners,
   matchExtrasFrom,
   type MatchExtras,
@@ -236,6 +237,21 @@ describe("match extras (domain)", () => {
     expect(matchExtrasFrom(detail([you, opp], false), game, isItem)?.lane10).toBeNull();
   });
 
+  it("keeps OpenDota's usable percentiles for your game", () => {
+    expect(benchOf(null)).toBeNull();
+    expect(benchOf({})).toBeNull();
+    expect(
+      benchOf({
+        gold_per_min: { raw: 612, pct: 0.83, pctBracket: 0.7 },
+        hero_healing_per_min: { raw: 0, pct: 0.1, pctBracket: null },
+        xp_per_min: { raw: 700, pct: 1.2, pctBracket: null },
+      }),
+    ).toEqual({
+      gold_per_min: { raw: 612, pct: 0.83, pctBracket: 0.7 },
+      xp_per_min: { raw: 700, pct: 1, pctBracket: null },
+    });
+  });
+
   it("finds you by account, else by hero and side; unparsed games have no extras", () => {
     const you = player(1, {
       accountId32: 42,
@@ -300,6 +316,7 @@ describe("MatchExtrasService", () => {
       deathsForAccount: async () => [],
       laneFarmForAccount: async () => [],
       itemsForAccount: async () => [],
+      benchForAccount: async () => [],
       parsedGamesOnHero: async () => 3,
       exportForOwner: async () => [],
       deleteForOwner: async () => saved.length,

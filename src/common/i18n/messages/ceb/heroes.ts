@@ -314,6 +314,44 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Gibasa gikan sa purchase log sa imong parsed nga replay. Ang naa ug wala kay kalambigitan lang sa imong mga dula (adunay mga hero nga mas modaog ug lahi ang paliton), dili pruweba nga ang item ang nagpadaog.",
   },
+  myBench: {
+    metaTitle: "Imong mga benchmark",
+    link: "Imong mga benchmark",
+    kicker: "Imong mga hero",
+    title: "Imong mga benchmark",
+    description:
+      "Giunsa pagtandi sa imong gold, XP, last hits ug damage sa mga dula sa ubang player sa samang hero, gikan sa imong pinakabag-ong na-analyse nga mga dula.",
+    none: "Wala pay dula nga adunay benchmark. Gibasa kini uban sa imong mga parsed game, pipila kada adlaw (Plus: hangtod 100 kada adlaw), mao nga mapuno kini sa sunod nga mga adlaw; ablihi ang usa ka match ug gamita ang “Get detailed stats” aron ma-parse ang replay niini.",
+    gamesRead: "Gikan sa {games}: imong pinakabag-ong na-analyse nga mga dula.",
+    strongest: "Pinakakusog:",
+    weakest: "Mapauswag pa:",
+    stats: {
+      title: "Sa tanan nimong hero",
+      description:
+        "Imong kasagaran (median) nga percentile: ang bahin sa mga dula sa samang hero nga imong nalabwan. Ang 50% ang tunga.",
+      label: "Imong mga percentile",
+      betterThan: "mas maayo sa {pct}%",
+      atRank: " · {pct}% sa imong rank",
+      few: "Kinahanglan og {min} ka dula ({n} pa lang)",
+      trend: "Katapusang 10 ka dula: {recent}% · kaniadto: {earlier}%",
+      bar: "{stat}: mas maayo sa {pct}% sa mga dula sa imong mga hero",
+    },
+    heroes: {
+      title: "Kada hero",
+      description:
+        "Mga hero nga adunay {min} o labaw pa niini nga mga dula: imong median percentile sa matag stat.",
+      caption: "Imong median percentile kada hero",
+      hero: "Hero",
+      games: "Dula",
+      gold: "Gold",
+      xp: "XP",
+      lastHits: "Last hits",
+      damage: "Damage",
+      none: "Wala pay hero nga adunay {min} niini nga mga dula.",
+    },
+    footnote:
+      "Gikan sa OpenDota ang mga percentile, batok sa bag-ohay nga publikong mga dula sa matag hero (ug sa rank sa match kung naa). Nagdepende sa role ug gitas-on sa dula ang mga per-minute nga numero: ubos gyud ang gold sa support.",
+  },
   laning: {
     metaTitle: "Imong laning",
     link: "Imong laning",

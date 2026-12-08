@@ -220,3 +220,12 @@ Match extras also keep the player's last hits, denies and gold earned at 10:00 f
 per-minute series, with the most last hits at 10:00 among the enemies in their lane (null when
 roaming, in the jungle or with nobody across the lane). Games shorter than 10 minutes store none.
 "Your laning" (/heroes/laning, free) reads them. Schema 8, refetched like the earlier schemas.
+
+## Addendum (2026-12-08): benchmarks in match extras
+
+Match extras also keep OpenDota's benchmarks for the player in that game: for gold, XP and last
+hits per minute, hero damage and healing per minute and tower damage, the raw number and its
+percentile against recent games on the hero (and at the match's rank when OpenDota gives one).
+Only finite values are kept, clamped to 0–1, and healing only when the player healed. Without
+benchmarks the field is null, never estimated. "Your benchmarks" (/heroes/benchmarks, free) reads
+them and makes no upstream calls of its own. Schema 9, refetched like the earlier schemas.

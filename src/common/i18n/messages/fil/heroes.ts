@@ -311,6 +311,44 @@ export const heroes: MessageTree<typeof en> = {
     footnote:
       "Binasa mula sa purchase log ng mga parsed mong replay. Ang mayroon at wala ay ugnayan lang sa mga laro mo (may mga hero na mas nananalo at iba ang binibili), hindi patunay na nagpapanalo ang item.",
   },
+  myBench: {
+    metaTitle: "Mga benchmark mo",
+    link: "Mga benchmark mo",
+    kicker: "Mga hero mo",
+    title: "Mga benchmark mo",
+    description:
+      "Paano ikinukumpara ang gold, XP, last hits at damage mo sa mga laro ng ibang player sa parehong hero, mula sa mga pinakabago mong na-analyse na laro.",
+    none: "Wala pang larong may benchmark. Binabasa ang mga ito kasama ng mga parsed game mo, ilan kada araw (Plus: hanggang 100 kada araw), kaya mapupuno ito sa mga susunod na araw; buksan ang isang match at gamitin ang “Get detailed stats” para ma-parse ang replay nito.",
+    gamesRead: "Mula sa {games}: ang mga pinakabago mong na-analyse na laro.",
+    strongest: "Pinakamalakas:",
+    weakest: "Puwedeng pagbutihin:",
+    stats: {
+      title: "Sa lahat ng hero mo",
+      description:
+        "Ang karaniwan (median) mong percentile: ang bahagi ng mga laro sa parehong hero na nalampasan mo. Ang 50% ang gitna.",
+      label: "Mga percentile mo",
+      betterThan: "mas mahusay sa {pct}%",
+      atRank: " · {pct}% sa rank mo",
+      few: "Kailangan ng {min} laro ({n} pa lang)",
+      trend: "Huling 10 laro: {recent}% · dati: {earlier}%",
+      bar: "{stat}: mas mahusay sa {pct}% ng mga laro sa mga hero mo",
+    },
+    heroes: {
+      title: "Kada hero",
+      description:
+        "Mga hero na may {min} o higit pang laro rito: ang median percentile mo sa bawat stat.",
+      caption: "Ang median percentile mo kada hero",
+      hero: "Hero",
+      games: "Laro",
+      gold: "Gold",
+      xp: "XP",
+      lastHits: "Last hits",
+      damage: "Damage",
+      none: "Wala pang hero na may {min} laro rito.",
+    },
+    footnote:
+      "Galing sa OpenDota ang mga percentile, laban sa mga kamakailang pampublikong laro sa bawat hero (at sa rank ng match kapag mayroon). Nakadepende sa role at haba ng laro ang mga per-minute na numero: talagang mababa ang gold ng support.",
+  },
   laning: {
     metaTitle: "Ang laning mo",
     link: "Ang laning mo",

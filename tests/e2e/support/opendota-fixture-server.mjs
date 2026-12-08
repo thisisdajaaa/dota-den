@@ -131,6 +131,16 @@ function coachDetail(index) {
       lane_role: me ? 1 : lanes[slot] === 2 ? 2 : lanes[slot] === 1 ? 1 : 3,
       is_roaming: false,
       lane_efficiency_pct: me ? (won ? 80 : 55) : 60,
+      // Percentiles on Anti-Mage: gold better than 80% of games in wins, 40% in losses; damage
+      // 30% (35% at the match's rank); last hits 70%.
+      benchmarks: me
+        ? {
+            gold_per_min: { raw: 500, pct: won ? 0.8 : 0.4, pct_bracket: null },
+            xp_per_min: { raw: 600, pct: 0.6, pct_bracket: null },
+            last_hits_per_min: { raw: 5, pct: 0.7, pct_bracket: null },
+            hero_damage_per_min: { raw: 400, pct: 0.3, pct_bracket: 0.35 },
+          }
+        : undefined,
       lh_t: Array.from({ length: 31 }, (_, m) => m * 5),
       dn_t: Array.from({ length: 31 }, (_, m) => Math.floor(m / 2)),
       gold_t: Array.from({ length: 31 }, (_, m) => m * perMin),

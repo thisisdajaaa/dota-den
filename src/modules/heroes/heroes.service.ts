@@ -1,3 +1,4 @@
+import { BENCH_GAMES_LIMIT, myBenchmarks, type MyBenchmarks } from "./domain/my-benchmarks";
 import { positionBreakdown } from "@/modules/meta/domain/position";
 import { err, ok, type Result } from "@/common/result";
 import {
@@ -296,6 +297,14 @@ export class HeroesService {
         startedAt: g.startedAt,
         items: g.itemTimings,
       })),
+    );
+  }
+
+  /** Your benchmarks: your percentiles against others on your heroes, optionally one hero. */
+  async benchmarks(accountId32: number, opts: { heroId?: number } = {}): Promise<MyBenchmarks> {
+    const stored = (await this.deps.extras.bench?.(accountId32, BENCH_GAMES_LIMIT)) ?? [];
+    return myBenchmarks(
+      opts.heroId === undefined ? stored : stored.filter((g) => g.heroId === opts.heroId),
     );
   }
 }

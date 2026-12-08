@@ -181,6 +181,11 @@ export class MatchExtrasService {
     return this.deps.store.itemsForAccount(accountId32, limit);
   }
 
+  /** OpenDota's percentiles from your latest stored games ("Your benchmarks"). */
+  async bench(accountId32: number, limit: number) {
+    return this.deps.store.benchForAccount(accountId32, limit);
+  }
+
   async exportMyData(owner: DataOwner) {
     return { matchExtras: await this.deps.store.exportForOwner(owner) };
   }
