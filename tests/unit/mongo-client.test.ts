@@ -24,9 +24,12 @@ describe("MongoDB client", () => {
     await getMongoClient();
     expect(created[0].options).toMatchObject({
       maxIdleTimeMS: 60_000,
-      timeoutMS: 10_000,
+      socketTimeoutMS: 10_000,
+      waitQueueTimeoutMS: 10_000,
       serverSelectionTimeoutMS: 5_000,
     });
+    // Client-side operation timeouts are ignored from driver 7.8 and unsafe before it.
+    expect(created[0].options).not.toHaveProperty("timeoutMS");
     vi.unstubAllEnvs();
   });
 });
