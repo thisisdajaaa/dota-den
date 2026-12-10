@@ -53,6 +53,9 @@ accounts. Those are protected by their providers and by 2FA.
 - `robots.txt` keeps crawlers off pages that cost upstream calls (`/players/`, `/matches/`,
   signed-in pages) and turns away `meta-externalagent` (Meta's AI crawler) entirely. Link-preview
   fetchers (`facebookexternalhit`, Discord) are unaffected.
+- Player and match pages also send `X-Robots-Tag: noindex, nofollow` (set in `next.config.ts`),
+  and `meta-webindexer` has its own robots group. On 2026-12-10 Meta's web indexer ignored the
+  `*` group and walked about 9k player comparisons, each one loading two profiles upstream.
 - **Links on every page prefetch only on intent.** Menu, footer and logo links use
   `IntentLink` (`src/components/intent-link.tsx`): no prefetch when a link scrolls into view,
   only when it's hovered, focused or touched. A new site-wide link uses it too.
