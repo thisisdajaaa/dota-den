@@ -7,7 +7,14 @@ test("how you compare: your heroes against players at your rank", async ({ page 
     timeout: 20_000,
   });
   await page.goto("/heroes");
-  await page.getByRole("link", { name: "How you compare" }).click();
+  // Every deeper look at your game is one card, each saying what it shows.
+  const tools = page.getByRole("navigation", { name: "Dig into your game" });
+  await expect(tools.getByRole("link")).toHaveCount(8);
+  await expect(tools.getByRole("link", { name: /Your laning/ })).toContainText(
+    "Last hits, denies and gold at 10:00",
+  );
+  await expect(tools.getByRole("link", { name: /Your splits/ })).toContainText("Plus");
+  await tools.getByRole("link", { name: "How you compare" }).click();
   await expect(page).toHaveURL(/\/heroes\/compare$/);
   await expect(page.getByRole("heading", { level: 1, name: "How you compare" })).toBeVisible();
 
