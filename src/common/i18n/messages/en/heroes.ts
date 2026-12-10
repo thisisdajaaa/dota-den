@@ -110,6 +110,18 @@ export const heroes = {
     loadingSuggestions: "Loading hero suggestions",
     loadingLanes: "Loading where you play",
     error: "Something went wrong loading your heroes",
+    tools: {
+      title: "Dig into your game",
+      plus: "Plus",
+      compare: "Your heroes side by side: win rate, KDA and form",
+      matchups: "Heroes you lose to most, and the ones you beat",
+      splits: "Your record by patch, position, time of day, game length and more",
+      laning: "Last hits, denies and gold at 10:00 against your lane opponent",
+      items: "What you build, when you finish it, and your record with it",
+      benchmarks: "Your gold, XP, last hits and damage against others on the same heroes",
+      wards: "Where you place wards, how long they last, and the runes you take",
+      deaths: "When, where and to whom you die",
+    },
   },
   grid: {
     label: "Heroes you've played",

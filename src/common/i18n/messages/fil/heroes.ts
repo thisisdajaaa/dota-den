@@ -114,6 +114,18 @@ export const heroes: MessageTree<typeof en> = {
     loadingSuggestions: "Nilo-load ang mga mungkahing hero",
     loadingLanes: "Nilo-load kung saan ka naglalaro",
     error: "May nangyaring mali sa pag-load ng mga hero mo",
+    tools: {
+      title: "Suriin ang laro mo",
+      plus: "Plus",
+      compare: "Magkakatabi ang mga hero mo: win rate, KDA at porma",
+      matchups: "Mga hero na madalas tumalo sa iyo, at ang mga natatalo mo",
+      splits: "Ang record mo kada patch, posisyon, oras ng araw, haba ng laro at iba pa",
+      laning: "Last hits, denies at gold sa 10:00 laban sa kalaban mo sa lane",
+      items: "Ano ang binubuo mo, kailan mo natatapos, at ang record mo rito",
+      benchmarks: "Ang gold, XP, last hits at damage mo laban sa iba sa parehong hero",
+      wards: "Saan ka naglalagay ng ward, gaano katagal ito, at ang mga rune na kinukuha mo",
+      deaths: "Kailan, saan at kanino ka namamatay",
+    },
   },
   grid: {
     label: "Mga hero na nalaro mo na",
