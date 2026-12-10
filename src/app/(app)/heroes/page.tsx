@@ -1,8 +1,7 @@
 import { cn } from "cn";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { ChartColumn, Coins, Eye, Gauge, Package, Skull, Target, Swords } from "lucide-react";
+import { Swords } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { getT } from "@/common/i18n/server";
@@ -12,6 +11,7 @@ import { advisorService } from "@/modules/advisor";
 import { PoolAdviceCard } from "@/modules/advisor/ui/pool-advice-card";
 import { heroesService } from "@/modules/heroes";
 import { HeroGrid, unavailableCopy } from "@/modules/heroes/ui/hero-sections";
+import { HeroToolsNav } from "@/modules/heroes/ui/hero-tools-nav";
 import { LaneBreakdownCard } from "@/modules/heroes/ui/lane-breakdown-card";
 import type { HeroInfo } from "@/modules/matches/domain/read-models";
 import { matchesService } from "@/modules/matches";
@@ -49,69 +49,8 @@ export default async function HeroesPage() {
               })
             : t("heroes.index.descriptionEmpty")
         }
-        actions={
-          rows.length > 0 && (
-            <>
-              <Link
-                href="/heroes/compare"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Gauge aria-hidden className="size-4" />
-                {t("heroes.compare.link")}
-              </Link>
-              <Link
-                href="/heroes/matchups"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Swords aria-hidden className="size-4" />
-                {t("heroes.own.link")}
-              </Link>
-              <Link
-                href="/heroes/splits"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <ChartColumn aria-hidden className="size-4" />
-                {t("heroes.splits.link")}
-              </Link>
-              <Link
-                href="/heroes/wards"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Eye aria-hidden className="size-4" />
-                {t("heroes.wards.link")}
-              </Link>
-              <Link
-                href="/heroes/deaths"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Skull aria-hidden className="size-4" />
-                {t("heroes.deaths.link")}
-              </Link>
-              <Link
-                href="/heroes/laning"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Coins aria-hidden className="size-4" />
-                {t("heroes.laning.link")}
-              </Link>
-              <Link
-                href="/heroes/items"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Package aria-hidden className="size-4" />
-                {t("heroes.myItems.link")}
-              </Link>
-              <Link
-                href="/heroes/benchmarks"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-card/60 px-3 py-1.5 text-sm font-medium text-gold hover:bg-gold/10 touch:min-h-11"
-              >
-                <Target aria-hidden className="size-4" />
-                {t("heroes.myBench.link")}
-              </Link>
-            </>
-          )
-        }
       />
+      {rows.length > 0 && <HeroToolsNav />}
 
       {/* A long hero list keeps the advice beside it; a short one spans the page with the
           advice below in two columns, so neither side is left mostly empty. */}

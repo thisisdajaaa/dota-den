@@ -114,6 +114,18 @@ export const heroes: MessageTree<typeof en> = {
     loadingSuggestions: "Gi-load ang mga gisugyot nga hero",
     loadingLanes: "Gi-load kung asa ka nagdula",
     error: "Naay sayop sa pag-load sa imong mga hero",
+    tools: {
+      title: "Susiha ang imong dula",
+      plus: "Plus",
+      compare: "Imong mga hero nga magkatupad: win rate, KDA ug porma",
+      matchups: "Mga hero nga kanunay mopildi nimo, ug ang imong mapildi",
+      splits: "Imong record kada patch, posisyon, oras sa adlaw, gitas-on sa dula ug uban pa",
+      laning: "Last hits, denies ug gold sa 10:00 batok sa imong kontra sa lane",
+      items: "Unsa imong buhaton, kanus-a nimo mahuman, ug imong record niini",
+      benchmarks: "Imong gold, XP, last hits ug damage batok sa uban sa samang hero",
+      wards: "Asa ka magbutang og ward, unsa kadugay kini, ug ang mga rune nga imong kuhaon",
+      deaths: "Kanus-a, asa ug kang kinsa ka mamatay",
+    },
   },
   grid: {
     label: "Mga hero nga imong nadula na",
