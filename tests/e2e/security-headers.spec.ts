@@ -25,6 +25,14 @@ test("every response carries the security headers", async ({ request }) => {
   }
 });
 
+test("player and match pages tell crawlers not to index or follow them", async ({ request }) => {
+  const compare = await request.get("/players/compare", { maxRedirects: 0 });
+  expect(compare.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  const home = await request.get("/");
+  expect(home.headers()["x-robots-tag"]).toBeUndefined();
+  expect(await (await request.get("/robots.txt")).text()).toContain("User-Agent: meta-webindexer");
+});
+
 // The policy is report-only: this is how we know it would be safe to enforce.
 test("the main public pages break none of the content security policy", async ({ page }) => {
   const violations: string[] = [];
