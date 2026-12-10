@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders({ dev: process.env.NODE_ENV !== "production" }),
       },
+      // Player and match pages cost upstream calls and link to more players. robots.txt keeps
+      // crawlers off them, but some (Meta's web indexer, 9k compare pages on 2026-12-10) skip
+      // it; this header is the page-level "don't index, don't follow" they still obey.
+      ...["/players/:path+", "/matches/:path+"].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
   },
   experimental: {

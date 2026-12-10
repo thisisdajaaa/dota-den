@@ -17,9 +17,13 @@ export async function getMongoClient(): Promise<MongoClient> {
     // Serverless: close connections idle for a minute, so a frozen instance doesn't hold a
     // pool of sockets open against Atlas's connection limit.
     maxIdleTimeMS: 60_000,
-    // One limit per operation (client-side operation timeout), so a slow query fails the
-    // request instead of running until the function is killed.
-    timeoutMS: MONGODB_TIMEOUT_MS,
+    // A slow query fails the request instead of running until the function is killed: no
+    // reply within the limit closes that connection and fails the operation, and waiting for a
+    // free pooled connection is bounded the same way. Never `timeoutMS` (CSOT): from driver 7.8
+    // it's ignored, and before that a timed-out operation could leave its reply unread on a
+    // pooled connection for the next caller to receive (GHSA-77w5-j825-v4qm).
+    socketTimeoutMS: MONGODB_TIMEOUT_MS,
+    waitQueueTimeoutMS: MONGODB_TIMEOUT_MS,
     appName: "dota-den",
   })
     .connect()

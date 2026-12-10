@@ -31,6 +31,9 @@ export default function robots(): MetadataRoute.Robots {
       // Meta's AI crawler (not its link-preview fetcher, facebookexternalhit) walked every
       // player's preview image, each one rendered on demand: ~40k requests a day.
       { userAgent: "meta-externalagent", disallow: "/" },
+      // Meta's web indexer crawled ~9k player comparisons on 2026-12-10 despite the rules
+      // above; some crawlers only read their own group, so it gets one too.
+      { userAgent: "meta-webindexer", disallow: ["/players/", "/matches/"] },
     ],
     host: base,
     sitemap: `${base.replace(/\/+$/, "")}/sitemap.xml`,

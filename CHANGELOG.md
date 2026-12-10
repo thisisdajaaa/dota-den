@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-11
+
+- Security: database driver updated for two critical advisories (one could, rarely, hand a reply meant for one request to another after a database timeout); database time limits now close the connection when they fire; player and match pages ask crawlers not to index or follow them
+
 ## 2026-12-08
 
 - Your benchmarks (/heroes/benchmarks, free): how your gold, XP, last hits, damage, tower damage and healing compare with other players' games on the same heroes (OpenDota's percentiles, also at your rank when available), your strongest and weakest stat, your last 10 games against the ones before, and each hero you play often
