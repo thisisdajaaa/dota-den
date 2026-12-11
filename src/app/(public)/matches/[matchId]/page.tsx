@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, BotMessageSquare, Clock, Info } from "lucide-react";
 import { cn } from "cn";
 import { getLocale, getT } from "@/common/i18n/server";
+import { GuestBusyHint } from "@/components/guest-busy-hint";
 import { LocalTime } from "@/components/local-time";
 import { annotationsService } from "@/modules/annotations";
 import { askService } from "@/modules/assistant";
@@ -16,6 +17,7 @@ import { plusService } from "@/modules/plus";
 import { DraftPostMortem } from "@/modules/drafts/ui/draft-post-mortem";
 import { draftPostMortem } from "@/modules/drafts/domain/draft-post-mortem";
 import { getCurrentUser } from "@/modules/identity";
+import { signInHref } from "@/modules/identity/domain/return-path";
 import { matchCoachService, matchesService } from "@/modules/matches";
 import type { MatchDetail } from "@/modules/matches/domain/match-detail";
 import { CoachCard } from "@/modules/matches/ui/coach-card";
@@ -81,6 +83,9 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
             {result.error.type === "rate_limited"
               ? t("matches.detail.rateLimited")
               : t("matches.detail.unavailable")}
+            {!viewer && result.error.type === "rate_limited" && (
+              <GuestBusyHint href={signInHref(`/matches/${matchId}`)} />
+            )}
           </p>
         </section>
       </div>

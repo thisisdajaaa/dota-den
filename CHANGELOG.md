@@ -6,6 +6,7 @@ through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Pl
 
 ## 2026-12-11
 
+- When OpenDota is busy, signed-out visitors on player search, profiles and match pages now see that signing in usually gets them through, with a Steam sign-in link that returns them to the same page
 - Security: database driver updated for two critical advisories (one could, rarely, hand a reply meant for one request to another after a database timeout); database time limits now close the connection when they fire; player and match pages ask crawlers not to index or follow them
 
 ## 2026-12-08
