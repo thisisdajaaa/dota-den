@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, ArrowLeft, ArrowLeftRight, LayoutDashboard, LogIn } from "lucide-react";
+import { GuestBusyHint } from "@/components/guest-busy-hint";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plusService } from "@/modules/plus";
 import { PlusBadge } from "@/modules/plus/ui/plus-badge";
 import { getT } from "@/common/i18n/server";
 import { logger } from "@/common/logging/logger";
 import { getCurrentUser } from "@/modules/identity";
+import { signInHref } from "@/modules/identity/domain/return-path";
 import { matchesService } from "@/modules/matches";
 import type { HeroInfo } from "@/modules/matches/domain/read-models";
 import { PlayerBanner } from "@/modules/matches/ui/player-banner";
@@ -122,7 +124,12 @@ export default async function PlayerPage({ params }: PageProps<"/players/[accoun
       {!profileRes.ok && (
         <p role="alert" className="panel flex items-start gap-3 p-4 text-sm text-muted-foreground">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-loss" />
-          {upstreamErrorCopy(t, profileRes.error, "nameRank")}
+          <span>
+            {upstreamErrorCopy(t, profileRes.error, "nameRank")}
+            {!viewer && profileRes.error.type === "rate_limited" && (
+              <GuestBusyHint href={signInHref(`/players/${accountId32}`)} />
+            )}
+          </span>
         </p>
       )}
 

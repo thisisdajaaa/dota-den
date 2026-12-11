@@ -100,5 +100,8 @@ export const common: MessageTree<typeof en> = {
     generic: "May nagkamali. Pakisubukan ulit.",
     network: "Problema sa network. Tingnan ang koneksyon mo.",
     unavailable: "Hindi available ngayon.",
+    guestBusy:
+      "May sariling allowance ang mga naka-sign in, kaya kadalasang gumagana ito kapag nag-sign in ka.",
+    guestBusyLink: "Mag-sign in gamit ang Steam",
   },
 };

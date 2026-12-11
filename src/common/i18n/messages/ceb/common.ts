@@ -100,5 +100,8 @@ export const common: MessageTree<typeof en> = {
     generic: "Naay sayop. Palihug sulayi pag-usab.",
     network: "Problema sa network. Susiha ang imong koneksyon.",
     unavailable: "Dili available karon.",
+    guestBusy:
+      "Ang mga naka-sign in adunay kaugalingong allowance, mao nga kasagaran molihok kini kung mo-sign in ka.",
+    guestBusyLink: "Mag-sign in gamit ang Steam",
   },
 };
