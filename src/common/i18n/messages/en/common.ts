@@ -100,7 +100,8 @@ export const common = {
     generic: "Something went wrong. Please try again.",
     network: "Network error. Check your connection.",
     unavailable: "Unavailable right now.",
-    guestBusy: "Signed-in players have their own allowance, so signing in usually gets you through.",
+    guestBusy:
+      "Signed-in players have their own allowance, so signing in usually gets you through.",
     guestBusyLink: "Sign in with Steam",
   },
 } as const;
