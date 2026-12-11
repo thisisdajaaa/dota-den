@@ -122,8 +122,12 @@ const DAY_MS = 24 * 3_600_000;
  * per UTC day. Plain INCR counters, so a burst across instances can overshoot by a call or
  * two at a window edge; that's fine for staying under a provider's quota.
  */
-/** Share of the daily OpenDota budget signed-out visitors may use. */
-export const DEFAULT_GUEST_SHARE = 0.4;
+/**
+ * Share of the daily OpenDota budget signed-out visitors may use. 0.7 since 2026-12-11: at 0.4
+ * guests (real visitors, once the scraper was blocked) ran out by mid-afternoon UTC while the
+ * whole budget stayed under half used. Signed-in players keep the other 30% to themselves.
+ */
+export const DEFAULT_GUEST_SHARE = 0.7;
 
 export class RedisUpstreamBudget implements UpstreamBudget {
   constructor(
