@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, Info, SearchX, Users } from "lucide-react";
+import { GuestBusyHint } from "@/components/guest-busy-hint";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getT } from "@/common/i18n/server";
@@ -9,6 +10,7 @@ import type { Messages } from "@/common/i18n/messages";
 import type { Translator } from "@/common/i18n/translate";
 import { logger } from "@/common/logging/logger";
 import { getCurrentUser } from "@/modules/identity";
+import { signInHref } from "@/modules/identity/domain/return-path";
 import type { FollowOwner, TrackedPlayersPage } from "@/modules/players";
 import type { PlayerProviderError as ProviderError } from "@/modules/players";
 import { parsePlayerQuery, type LookupError } from "@/modules/players/domain/player-lookup";
@@ -96,7 +98,7 @@ export default async function PlayersPage({ searchParams }: PageProps<"/players"
       {nameLookup && (
         // OpenDota's search can take seconds: show the page now and the results when ready.
         <Suspense key={nameLookup.q} fallback={<SearchingSkeleton t={t} q={nameLookup.q} />}>
-          <SearchSection q={nameLookup.q} now={now} />
+          <SearchSection q={nameLookup.q} now={now} signedIn={viewer !== null} />
         </Suspense>
       )}
 
@@ -180,7 +182,7 @@ function TrackedSkeleton({ t }: { t: Translator<Messages> }) {
   );
 }
 
-async function SearchSection({ q, now }: { q: string; now: Date }) {
+async function SearchSection({ q, now, signedIn }: { q: string; now: Date; signedIn: boolean }) {
   const [search, t] = await Promise.all([playersService.search(q), getT()]);
   if (!search.ok) {
     return (
@@ -189,6 +191,9 @@ async function SearchSection({ q, now }: { q: string; now: Date }) {
         <a href={`/players?q=${encodeURIComponent(q)}`} className="text-gold hover:underline">
           {t("players.page.tryAgain")}
         </a>
+        {!signedIn && search.error.type === "rate_limited" && (
+          <GuestBusyHint href={signInHref(`/players?q=${encodeURIComponent(q)}`)} />
+        )}
       </Notice>
     );
   }
