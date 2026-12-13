@@ -13,28 +13,23 @@ import { logger } from "@/common/logging/logger";
 
 export const dynamic = "force-dynamic";
 
-/** New passes one address may get an hour: a household or office, not a crawler fleet. */
-const PASSES_PER_IP = { limit: 6, windowMs: 3_600_000 } as const;
-
 /**
  * Gives a signed-out visitor's browser a visitor pass (see `src/common/http/visitor-pass.ts`).
  * Only same-origin script calls get one, so a crawler fetching pages doesn't. 204 either way
  * when passes are off or the caller already has one; 429 past the per-address limit.
  */
 export async function POST(req: Request): Promise<Response> {
-  const key = visitorPassKey(env());
+  const e = env();
+  const key = visitorPassKey(e);
   if (!key) return new Response(null, { status: 204 });
   if (req.headers.get("sec-fetch-site") !== "same-origin")
     return new Response(null, { status: 403 });
   const jar = await cookies();
   if (jar.get(SESSION_COOKIE) || verifyVisitorPass(key, jar.get(VISITOR_COOKIE)?.value))
     return new Response(null, { status: 204 });
+  // New passes per address an hour (VISITOR_PASSES_PER_IP_HOUR): a household, not a fleet.
   if (
-    !(await rateLimit(
-      `visitor-pass:${clientKey(req)}`,
-      PASSES_PER_IP.limit,
-      PASSES_PER_IP.windowMs,
-    ))
+    !(await rateLimit(`visitor-pass:${clientKey(req)}`, e.VISITOR_PASSES_PER_IP_HOUR, 3_600_000))
   ) {
     logger.warn("visitor_pass_ip_limited", {});
     return new Response(null, { status: 429 });
