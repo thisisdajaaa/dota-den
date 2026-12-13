@@ -108,6 +108,8 @@ export const privacy: MessageTree<typeof en> = {
         items: {
           session:
             "Ang dd_session magpabilin kanimo nga naka-sign in (hangtod 30 ka adlaw). Dili kini mabasa sa mga script sa page.",
+          visitor:
+            "Ang dd_vp, kung wala ka naka-sign in, nagsulti kanamo nga bisita ang imong browser ug dili crawler, aron magpadayon ang pag-load sa data sa player ug match bisan busy ang mga crawler (hangtod 30 ka adlaw). Random id kini, dili konektado kanimo, ug dili kini mabasa sa mga script sa page.",
           signIn:
             "Ang dd_oid_state ug dd_oid_next manalipod sa pag-sign in sa Steam ug mahinumdom kung asang page mobalik (10 ka minuto).",
           language: "Ang dd_lang mahinumdom sa imong pinulongan (1 ka tuig).",

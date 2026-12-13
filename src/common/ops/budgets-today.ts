@@ -2,12 +2,18 @@ import "server-only";
 import { getRedis } from "@/common/cache/redis";
 import { env, openDotaBudget } from "@/common/config/env";
 import { GUEST_AI_SHARE } from "@/common/llm/call-budget";
-import { DEFAULT_GUEST_SHARE } from "@/common/providers/redis-gateway-store";
-import { STRATZ_BUDGET } from "@/common/providers/shared-gateway-options";
+import { guestShares, STRATZ_BUDGET } from "@/common/providers/shared-gateway-options";
 
 const DAY_MS = 86_400_000;
 
-export const BUDGET_KEYS = ["opendota", "opendotaGuest", "stratz", "ai", "aiGuest"] as const;
+export const BUDGET_KEYS = [
+  "opendota",
+  "opendotaGuest",
+  "opendotaVisitor",
+  "stratz",
+  "ai",
+  "aiGuest",
+] as const;
 export type BudgetKey = (typeof BUDGET_KEYS)[number];
 
 export interface BudgetToday {
@@ -29,14 +35,24 @@ export async function budgetsToday(
   const e = env();
   const day = Math.floor(now / DAY_MS);
   const openDota = openDotaBudget(e).perDay;
+  const shares = guestShares(e);
   const ai = e.DRAFT_AI_BUDGET_PER_DAY;
   const rows: Array<{ key: BudgetKey; counter: string; cap: number }> = [
     { key: "opendota", counter: `dd:budget:opendota:d:${day}`, cap: openDota },
     {
       key: "opendotaGuest",
       counter: `dd:budget:opendota:g:${day}`,
-      cap: Math.floor(openDota * DEFAULT_GUEST_SHARE),
+      cap: Math.floor(openDota * shares.guestShare),
     },
+    ...(shares.visitorShare > 0
+      ? [
+          {
+            key: "opendotaVisitor" as const,
+            counter: `dd:budget:opendota:v:${day}`,
+            cap: Math.floor(openDota * shares.visitorShare),
+          },
+        ]
+      : []),
     { key: "stratz", counter: `dd:budget:stratz:d:${day}`, cap: STRATZ_BUDGET.perDay },
     { key: "ai", counter: `dd:budget:llm:drafts:d:${day}`, cap: ai },
     {

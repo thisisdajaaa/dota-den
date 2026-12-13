@@ -34,6 +34,8 @@ export default function robots(): MetadataRoute.Robots {
       // Meta's web indexer crawled ~9k player comparisons on 2026-12-10 despite the rules
       // above; some crawlers only read their own group, so it gets one too.
       { userAgent: "meta-webindexer", disallow: ["/players/", "/matches/"] },
+      // OpenAI's search crawler fetched ~2.8k pages on 2026-12-13, player comparisons mostly.
+      { userAgent: ["OAI-SearchBot", "GPTBot"], disallow: ["/players/", "/matches/"] },
     ],
     host: base,
     sitemap: `${base.replace(/\/+$/, "")}/sitemap.xml`,

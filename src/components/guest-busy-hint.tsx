@@ -9,7 +9,7 @@ import { getT } from "@/common/i18n/server";
 export async function GuestBusyHint({ href }: { href: string }) {
   const t = await getT();
   return (
-    <span className="mt-1 block">
+    <span className="mt-1 block" data-guest-busy>
       {t("common.errors.guestBusy")}{" "}
       <a href={href} className="inline-flex items-center gap-1 text-gold hover:underline">
         <LogIn aria-hidden className="size-3.5" />

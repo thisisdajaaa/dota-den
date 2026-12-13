@@ -87,7 +87,8 @@ export const admin: MessageTree<typeof en> = {
     usedOf: "{used} sa {cap}",
     names: {
       opendota: "Mga request sa OpenDota",
-      opendotaGuest: "Mga request sa OpenDota ng mga hindi naka-sign in",
+      opendotaGuest: "Mga request sa OpenDota ng mga hindi naka-sign in na walang visitor pass",
+      opendotaVisitor: "Mga request sa OpenDota ng mga hindi naka-sign in na may visitor pass",
       stratz: "Mga request sa STRATZ",
       ai: "Mga AI request (lahat ng AI feature)",
       aiGuest: "Mga AI request ng mga hindi naka-sign in",

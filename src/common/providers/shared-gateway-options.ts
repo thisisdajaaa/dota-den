@@ -7,9 +7,18 @@ import { createHash } from "node:crypto";
 import { getRedis } from "@/common/cache/redis";
 import { rateLimit } from "@/common/http/rate-limit";
 import { SESSION_COOKIE } from "@/common/http/session-cookie";
+import { VISITOR_COOKIE, verifyVisitorPass, visitorPassKey } from "@/common/http/visitor-pass";
 import { markedLane } from "./background-work";
 import type { GatewayOptions } from "./provider-gateway";
-import { RedisResponseCache, RedisSharedCircuit, RedisUpstreamBudget } from "./redis-gateway-store";
+import {
+  DEFAULT_GUEST_SHARE,
+  PASS_GUEST_SHARE,
+  RedisResponseCache,
+  RedisSharedCircuit,
+  RedisUpstreamBudget,
+  VISITOR_SHARE,
+  type BudgetLane,
+} from "./redis-gateway-store";
 import { SessionCheckMemo, type SessionVerifier } from "./session-lane";
 
 let lastErrorLogAt = 0;
@@ -53,18 +62,53 @@ async function signedIn(token: string): Promise<boolean> {
  * work (verified jobs, cron runs, which arrive as cookie-less requests) and calls outside a
  * request are member calls; work marked as guest traffic (preview images) is a guest call.
  */
-export async function lane(): Promise<"guest" | "member"> {
+export async function lane(): Promise<BudgetLane> {
   const marked = markedLane();
   if (marked) return marked;
-  let token: string | undefined;
+  let jar: Awaited<ReturnType<typeof cookies>>;
   try {
-    token = (await cookies()).get(SESSION_COOKIE)?.value;
+    jar = await cookies();
   } catch {
     return "member";
   }
-  if (!token) return "guest";
-  if (!(await signedIn(token))) return "guest";
-  return (await withinSessionShare(token)) ? "member" : "guest";
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token && (await signedIn(token)))
+    return (await withinSessionShare(token)) ? "member" : "guest";
+  return visitorLane(jar.get(VISITOR_COOKIE)?.value);
+}
+
+/**
+ * Upstream calls one visitor pass may bill to the visitors' share in a window: a person
+ * browsing profiles and matches stays far under it; a script reusing one pass doesn't.
+ */
+export const VISITOR_PASS_CALLS = { limit: 150, windowMs: 10 * 60_000 } as const;
+let lastVisitorOverLogAt = 0;
+
+async function visitorLane(pass: string | undefined): Promise<"visitor" | "guest"> {
+  if (!pass) return "guest";
+  const key = visitorPassKey(env());
+  const id = key ? verifyVisitorPass(key, pass) : null;
+  if (!id) return "guest";
+  const ok = await rateLimit(
+    `visitor-calls:${id}`,
+    VISITOR_PASS_CALLS.limit,
+    VISITOR_PASS_CALLS.windowMs,
+  );
+  if (!ok && Date.now() - lastVisitorOverLogAt > 60_000) {
+    lastVisitorOverLogAt = Date.now();
+    logger.warn("visitor_pass_over_share", { pass: id.slice(0, 6) });
+  }
+  return ok ? "visitor" : "guest";
+}
+
+/** Guest and visitor shares of the OpenDota budget: split only while passes are on. */
+export function guestShares(e: Parameters<typeof visitorPassKey>[0]): {
+  guestShare: number;
+  visitorShare: number;
+} {
+  return visitorPassKey(e)
+    ? { guestShare: PASS_GUEST_SHARE, visitorShare: VISITOR_SHARE }
+    : { guestShare: DEFAULT_GUEST_SHARE, visitorShare: 0 };
 }
 
 /**
@@ -114,6 +158,7 @@ function budgetFor(
         emitOpsSignal({ kind: "budget", budget: upstream, used: usage.used, cap: usage.cap });
     },
     lane,
+    ...(upstream === "opendota" ? guestShares(env()) : {}),
   });
 }
 

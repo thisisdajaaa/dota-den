@@ -6,16 +6,26 @@ vi.mock("@/common/cache/redis", () => ({ getRedis: () => null }));
 
 // The request's cookies, set per test (a guest page view, a QStash delivery, a cron run…).
 let sessionCookie: string | undefined;
+let passCookie: string | undefined;
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: (name: string) =>
-      name === "dd_session" && sessionCookie !== undefined ? { value: sessionCookie } : undefined,
+    get: (name: string) => {
+      const value =
+        name === "dd_session" ? sessionCookie : name === "dd_vp" ? passCookie : undefined;
+      return value === undefined ? undefined : { value };
+    },
   }),
 }));
 
+const PASS_SECRET = "p".repeat(32);
+vi.stubEnv("APP_URL", "http://localhost:3000");
+vi.stubEnv("MONGODB_URI", "mongodb://127.0.0.1:27017");
+vi.stubEnv("VISITOR_PASS_SECRET", PASS_SECRET);
+const { issueVisitorPass } = await import("@/common/http/visitor-pass");
+
 const { asBackgroundWork, asGuestWork, isBackgroundWork } =
   await import("@/common/providers/background-work");
-const { lane, registerSessionVerifier, MEMBER_SESSION_CALLS } =
+const { lane, registerSessionVerifier, MEMBER_SESSION_CALLS, VISITOR_PASS_CALLS } =
   await import("@/common/providers/shared-gateway-options");
 
 const REAL = "real-session-token";
@@ -23,6 +33,7 @@ const verify = vi.fn(async (token: string) => token === REAL);
 
 beforeEach(() => {
   sessionCookie = undefined;
+  passCookie = undefined;
   verify.mockClear();
   registerSessionVerifier(verify);
 });
@@ -34,6 +45,22 @@ describe("OpenDota budget lane", () => {
 
   it("bills a made-up sign-in cookie as a guest", async () => {
     sessionCookie = "anything-at-all";
+    expect(await lane()).toBe("guest");
+  });
+
+  it("bills a visitor-pass holder to the visitors' share, up to the pass's own limit", async () => {
+    passCookie = issueVisitorPass(PASS_SECRET);
+    for (let i = 0; i < VISITOR_PASS_CALLS.limit; i++) expect(await lane()).toBe("visitor");
+    expect(await lane()).toBe("guest");
+    // A new pass has its own count.
+    passCookie = issueVisitorPass(PASS_SECRET);
+    expect(await lane()).toBe("visitor");
+  });
+
+  it("bills a forged or foreign pass as a guest", async () => {
+    passCookie = issueVisitorPass("q".repeat(32));
+    expect(await lane()).toBe("guest");
+    passCookie = "v1.9999999999.AAAAAAAAAAAAAAAA.forged";
     expect(await lane()).toBe("guest");
   });
 

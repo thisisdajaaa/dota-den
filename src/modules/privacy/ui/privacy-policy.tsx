@@ -9,13 +9,13 @@ import { LegalDocument, type LegalSection } from "@/components/legal-document";
  *   - how long: the TTL indexes in the repositories (e.g. 90-day notification, email and
  *     Discord logs; 30-day sessions, error events and profile snapshots) and the nightly
  *     encrypted backups kept 30 days (docs/operations.md);
- *   - cookies: dd_session, dd_oid_state, dd_oid_next, dd_lang, dd_tz (no analytics or ads).
+ *   - cookies: dd_session, dd_vp, dd_oid_state, dd_oid_next, dd_lang, dd_tz (no analytics or ads).
  * Update the texts (src/common/i18n/messages/<lang>/privacy.ts, `policy`) and PRIVACY_UPDATED
  * whenever a feature starts storing something new or a new service is added.
  */
 
 /** When the texts last changed (shown on the page). Update with every edit. */
-export const PRIVACY_UPDATED = "2026-11-18";
+export const PRIVACY_UPDATED = "2026-12-14";
 
 const SECTIONS: readonly LegalSection[] = [
   { key: "summary" },
@@ -38,7 +38,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   { key: "optional", items: ["notifications", "email", "discord", "plus"] },
   { key: "visibility" },
-  { key: "device", items: ["session", "signIn", "language", "timeZone", "local"] },
+  { key: "device", items: ["session", "visitor", "signIn", "language", "timeZone", "local"] },
   {
     key: "services",
     items: [
