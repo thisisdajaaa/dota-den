@@ -124,10 +124,22 @@ const DAY_MS = 24 * 3_600_000;
  */
 /**
  * Share of the daily OpenDota budget signed-out visitors may use. 0.7 since 2026-12-11: at 0.4
- * guests (real visitors, once the scraper was blocked) ran out by mid-afternoon UTC while the
- * whole budget stayed under half used. Signed-in players keep the other 30% to themselves.
+ * guests ran out by mid-afternoon UTC while the whole budget stayed under half used. Signed-in
+ * players keep the other 30% to themselves. With visitor passes on, the 70% is split: see
+ * `PASS_GUEST_SHARE` and `VISITOR_SHARE`.
  */
 export const DEFAULT_GUEST_SHARE = 0.7;
+/**
+ * With visitor passes (`src/common/http/visitor-pass.ts`): signed-out calls without a pass
+ * (mostly crawlers, which spent all 10,500 guest calls within two hours of midnight UTC on
+ * Dec 12 and 13) get 20%, and pass holders (real visitors' browsers) get 50% of their own.
+ */
+export const PASS_GUEST_SHARE = 0.2;
+export const VISITOR_SHARE = 0.5;
+
+/** Who an upstream call is for: a signed-in player, a pass holder, or anyone else. */
+export type BudgetLane = "guest" | "visitor" | "member";
+type DayWindow = "day" | "guest_day" | "visitor_day";
 
 export class RedisUpstreamBudget implements UpstreamBudget {
   constructor(
@@ -137,16 +149,18 @@ export class RedisUpstreamBudget implements UpstreamBudget {
       perMinute: number;
       perDay: number;
       now?: () => number;
-      onExhausted?: (window: "minute" | "day" | "guest_day") => void;
+      onExhausted?: (window: "minute" | DayWindow) => void;
       /** Once per day each, when a daily count reaches 50%, 80% and 100% of its cap. */
-      onMilestone?: (event: { window: "day" | "guest_day"; used: number; cap: number }) => void;
+      onMilestone?: (event: { window: DayWindow; used: number; cap: number }) => void;
       /**
-       * Who the call is for. Signed-out visitors ("guest": crawlers, link previews, guests)
-       * may use at most `guestShare` of the daily budget, so they can never use up what
-       * signed-in players' syncs need. Without it every call is a member call.
+       * Who the call is for. Signed-out calls ("guest": crawlers, link previews, guests)
+       * may use at most `guestShare` of the daily budget, and pass holders ("visitor") at
+       * most `visitorShare`, so neither can use up what signed-in players' syncs need.
+       * Without it every call is a member call.
        */
-      lane?: () => Promise<"guest" | "member">;
+      lane?: () => Promise<BudgetLane>;
       guestShare?: number;
+      visitorShare?: number;
     },
   ) {}
 
@@ -158,7 +172,7 @@ export class RedisUpstreamBudget implements UpstreamBudget {
   }
 
   /** Exactly one call reaches each milestone count, so each is reported once per day. */
-  private milestone(window: "day" | "guest_day", used: number, cap: number): void {
+  private milestone(window: DayWindow, used: number, cap: number): void {
     if (!this.opts.onMilestone || cap <= 0) return;
     if ([0.5, 0.8, 1].some((f) => used === Math.max(1, Math.floor(cap * f))))
       this.opts.onMilestone({ window, used, cap });
@@ -169,13 +183,25 @@ export class RedisUpstreamBudget implements UpstreamBudget {
     const minuteLeft = MINUTE_MS - (now % MINUTE_MS);
     const dayLeft = DAY_MS - (now % DAY_MS);
     const day = Math.floor(now / DAY_MS);
-    if (this.opts.lane && (await this.opts.lane().catch(() => "member")) === "guest") {
-      const cap = Math.floor(this.opts.perDay * (this.opts.guestShare ?? DEFAULT_GUEST_SHARE));
+    const lane = this.opts.lane
+      ? await this.opts.lane().catch((): BudgetLane => "member")
+      : "member";
+    if (lane !== "member") {
+      // A budget without a visitor share treats pass holders as guests.
+      const visitor = lane === "visitor" && (this.opts.visitorShare ?? 0) > 0;
+      const share = visitor
+        ? (this.opts.visitorShare ?? 0)
+        : (this.opts.guestShare ?? DEFAULT_GUEST_SHARE);
+      const cap = Math.floor(this.opts.perDay * share);
+      const window = visitor ? "visitor_day" : "guest_day";
       // Checked first: a refused guest call doesn't count against everyone's budget.
-      const guestUsed = await this.count(`${this.opts.prefix}:g:${day}`, dayLeft + 1_000);
-      this.milestone("guest_day", guestUsed, cap);
-      if (guestUsed > cap) {
-        this.opts.onExhausted?.("guest_day");
+      const used = await this.count(
+        `${this.opts.prefix}:${visitor ? "v" : "g"}:${day}`,
+        dayLeft + 1_000,
+      );
+      this.milestone(window, used, cap);
+      if (used > cap) {
+        this.opts.onExhausted?.(window);
         return { allowed: false, retryAfterMs: dayLeft };
       }
     }

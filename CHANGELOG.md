@@ -4,6 +4,10 @@ Every production release, newest first, from the release merges into `main`. Eac
 through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Planned work is in
 [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-14
+
+- Fix: "OpenDota is busy" for signed-out visitors, again. Crawlers spread over thousands of addresses used the whole signed-out share within two hours of midnight UTC. Visitors' browsers now get a visitor pass (a random, signed cookie) that bills their own half of the daily OpenDota budget; anything without one shares 20%, and a page that already showed "busy" reloads once the pass is set. OpenAI's crawlers are asked to skip player and match pages. The daily cap is unchanged
+
 ## 2026-12-11
 
 - When OpenDota is busy, signed-out visitors on player search, profiles and match pages now see that signing in usually gets them through, with a Steam sign-in link that returns them to the same page

@@ -85,7 +85,8 @@ export const admin = {
     usedOf: "{used} of {cap}",
     names: {
       opendota: "OpenDota calls",
-      opendotaGuest: "OpenDota calls by signed-out visitors",
+      opendotaGuest: "OpenDota calls by signed-out visitors without a visitor pass",
+      opendotaVisitor: "OpenDota calls by signed-out visitors with a visitor pass",
       stratz: "STRATZ calls",
       ai: "AI calls (all AI features)",
       aiGuest: "AI calls by signed-out visitors",

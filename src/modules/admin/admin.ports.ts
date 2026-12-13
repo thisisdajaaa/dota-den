@@ -62,7 +62,7 @@ export interface AdminBudgetSource {
 export interface BudgetsTodayView {
   redis: "ok" | "off" | "error";
   budgets: Array<{
-    key: "opendota" | "opendotaGuest" | "stratz" | "ai" | "aiGuest";
+    key: "opendota" | "opendotaGuest" | "opendotaVisitor" | "stratz" | "ai" | "aiGuest";
     used: number;
     cap: number;
   }>;
