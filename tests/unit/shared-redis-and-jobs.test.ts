@@ -207,6 +207,46 @@ describe("RedisUpstreamBudget", () => {
     expect((await budget.take()).allowed).toBe(false);
   });
 
+  it("gives visitor-pass holders their own share, apart from crawlers' guest share", async () => {
+    let lane: "guest" | "visitor" | "member" = "guest";
+    const onExhausted = vi.fn();
+    const budget = new RedisUpstreamBudget(fakeRedis(), {
+      prefix: "b",
+      perMinute: 1_000,
+      perDay: 10,
+      guestShare: 0.2,
+      visitorShare: 0.5,
+      lane: async () => lane,
+      now: () => 0,
+      onExhausted,
+    });
+    for (let i = 0; i < 2; i++) expect((await budget.take()).allowed).toBe(true);
+    expect((await budget.take()).allowed).toBe(false);
+    expect(onExhausted).toHaveBeenLastCalledWith("guest_day");
+    // Crawlers are out; pass holders still get their 5.
+    lane = "visitor";
+    for (let i = 0; i < 5; i++) expect((await budget.take()).allowed).toBe(true);
+    expect((await budget.take()).allowed).toBe(false);
+    expect(onExhausted).toHaveBeenLastCalledWith("visitor_day");
+    // Members keep the rest of the day: 10 - 2 - 5.
+    lane = "member";
+    for (let i = 0; i < 3; i++) expect((await budget.take()).allowed).toBe(true);
+    expect((await budget.take()).allowed).toBe(false);
+  });
+
+  it("treats pass holders as guests on a budget without a visitor share", async () => {
+    const budget = new RedisUpstreamBudget(fakeRedis(), {
+      prefix: "b",
+      perMinute: 1_000,
+      perDay: 10,
+      guestShare: 0.1,
+      lane: async () => "visitor",
+      now: () => 0,
+    });
+    expect((await budget.take()).allowed).toBe(true);
+    expect((await budget.take()).allowed).toBe(false);
+  });
+
   it("treats a failing lane check as a member call", async () => {
     const budget = new RedisUpstreamBudget(fakeRedis(), {
       prefix: "b",

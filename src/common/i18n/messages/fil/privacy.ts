@@ -108,6 +108,8 @@ export const privacy: MessageTree<typeof en> = {
         items: {
           session:
             "Pinapanatili kang naka-sign in ng dd_session (hanggang 30 araw). Hindi ito mababasa ng mga script sa page.",
+          visitor:
+            "Ang dd_vp, kung hindi ka naka-sign in, ay nagsasabi sa amin na bisita ang browser mo at hindi crawler, kaya patuloy na naglo-load ang data ng player at match kahit abala ang mga crawler (hanggang 30 araw). Random id ito, hindi naka-link sa iyo, at hindi ito mababasa ng mga script sa page.",
           signIn:
             "Pinoprotektahan ng dd_oid_state at dd_oid_next ang pag-sign in sa Steam at tinatandaan kung saang page babalik (10 minuto).",
           language: "Tinatandaan ng dd_lang ang wika mo (1 taon).",

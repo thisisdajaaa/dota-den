@@ -146,3 +146,7 @@ Every one of these is required for new code:
   descriptions are their record.
 - Real users lose viewport prefetching on menu links. Navigation still prefetches on hover or
   touch, which is just before a click.
+
+## Addendum 2026-12-14: visitor passes
+
+A distributed crawler (Chrome user agents, thousands of residential addresses, none above ~240 requests a day) walked player, comparison and match pages and spent the whole signed-out OpenDota share (10,500 calls) within two hours of midnight UTC. Per-address limits can't catch it and a firewall rule would hit people too. Signed-out browsers now get a visitor pass from `POST /api/v1/visitor-pass`: same-origin script calls only (`Sec-Fetch-Site`), six new passes per address an hour, an HMAC-signed random id good for 30 days (`src/common/http/visitor-pass.ts`). Pass holders bill a visitor share (50%), at most 150 calls per pass every 10 minutes; everything else signed-out shares 20%; members keep 30%. A crawler that runs scripts can still get passes, but only at the per-address rate, and each one is capped.

@@ -222,6 +222,13 @@ const EnvSchema = z
     /** Bearer secret for scheduled jobs (Vercel Cron). Cron routes answer 503 when unset. */
     CRON_SECRET: z.string().min(16).optional(),
     /**
+     * Signs visitor passes (signed-out visitors' own OpenDota budget share). Defaults to a key
+     * derived from CRON_SECRET; with neither, passes are off.
+     */
+    VISITOR_PASS_SECRET: z.string().min(32).optional(),
+    /** New visitor passes one IP address may get an hour. E2E runs raise it (one address). */
+    VISITOR_PASSES_PER_IP_HOUR: z.coerce.number().int().min(1).max(100_000).default(6),
+    /**
      * Owner alerts also go to this Discord webhook (a private channel), besides admins' devices.
      * Only Discord webhook URLs are accepted: the server POSTs to it.
      */

@@ -108,6 +108,8 @@ export const privacy = {
         items: {
           session:
             "dd_session keeps you signed in (up to 30 days). Scripts on the page can't read it.",
+          visitor:
+            "dd_vp, if you're not signed in, tells us your browser is a visitor and not a crawler, so player and match data keeps loading when crawlers are busy (up to 30 days). It's a random id, not linked to you, and scripts on the page can't read it.",
           signIn:
             "dd_oid_state and dd_oid_next protect the Steam sign-in and remember which page to return to (10 minutes).",
           language: "dd_lang remembers your language (1 year).",

@@ -149,6 +149,8 @@ export default defineConfig({
         SUPPORT_EMAIL: E2E_SUPPORT_EMAIL,
         // Cron routes and the backup report (tests send this as the bearer secret).
         CRON_SECRET: E2E_CRON_SECRET,
+        // Every test browses from one address: don't run out of visitor passes mid-suite.
+        VISITOR_PASSES_PER_IP_HOUR: "100000",
         // Never post owner alerts to a real Discord channel from tests.
         ADMIN_ALERT_WEBHOOK_URL: "",
         // The Discord bot and "Connect Discord" against the fixture's fake Discord.
