@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, Info, SearchX, Users } from "lucide-react";
 import { GuestBusyHint } from "@/components/guest-busy-hint";
+import { PassPending } from "@/components/pass-pending";
+import { awaitingVisitorPass } from "@/common/http/visitor-pass-state";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getT } from "@/common/i18n/server";
@@ -183,7 +185,18 @@ function TrackedSkeleton({ t }: { t: Translator<Messages> }) {
 }
 
 async function SearchSection({ q, now, signedIn }: { q: string; now: Date; signedIn: boolean }) {
-  const [search, t] = await Promise.all([playersService.search(q), getT()]);
+  const [search, t, awaitingPass] = await Promise.all([
+    playersService.search(q),
+    getT(),
+    awaitingVisitorPass(),
+  ]);
+  if (!search.ok && awaitingPass && search.error.type === "rate_limited") {
+    return (
+      <Notice icon="info" role="status">
+        <PassPending />
+      </Notice>
+    );
+  }
   if (!search.ok) {
     return (
       <Notice icon="alert" role="alert">

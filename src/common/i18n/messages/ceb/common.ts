@@ -103,5 +103,6 @@ export const common: MessageTree<typeof en> = {
     guestBusy:
       "Ang mga naka-sign in adunay kaugalingong allowance, mao nga kasagaran molihok kini kung mo-sign in ka.",
     guestBusyLink: "Mag-sign in gamit ang Steam",
+    passPending: "Nag-load, kadiyot lang…",
   },
 };

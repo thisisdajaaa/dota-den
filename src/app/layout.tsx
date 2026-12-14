@@ -11,10 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceWorker } from "@/components/pwa";
 import { VisitorPass } from "@/components/visitor-pass";
-import { env } from "@/common/config/env";
-import { SESSION_COOKIE } from "@/common/http/session-cookie";
-import { VISITOR_COOKIE, verifyVisitorPass, visitorPassKey } from "@/common/http/visitor-pass";
-import { cookies } from "next/headers";
+import { awaitingVisitorPass } from "@/common/http/visitor-pass-state";
 import "./globals.css";
 
 // Fonts are bundled (no Google Fonts download at build time, which made CI builds flaky).
@@ -50,13 +47,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [locale, jar] = await Promise.all([getLocale(), cookies()]);
   // Signed-out visitors without a valid pass get one from a script (crawlers mostly don't).
-  const passKey = visitorPassKey(env());
-  const wantsPass =
-    passKey !== null &&
-    !jar.get(SESSION_COOKIE) &&
-    !verifyVisitorPass(passKey, jar.get(VISITOR_COOKIE)?.value);
+  const [locale, wantsPass] = await Promise.all([getLocale(), awaitingVisitorPass()]);
   return (
     <html
       lang={LOCALE_TAGS[locale]}
