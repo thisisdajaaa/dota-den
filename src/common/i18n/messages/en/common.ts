@@ -103,5 +103,6 @@ export const common = {
     guestBusy:
       "Signed-in players have their own allowance, so signing in usually gets you through.",
     guestBusyLink: "Sign in with Steam",
+    passPending: "Loading, one moment…",
   },
 } as const;

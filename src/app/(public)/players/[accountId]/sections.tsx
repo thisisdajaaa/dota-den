@@ -2,6 +2,7 @@ import { EyeOff } from "lucide-react";
 import { StatTile } from "@/components/stat-tile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getT } from "@/common/i18n/server";
+import { awaitingVisitorPass } from "@/common/http/visitor-pass-state";
 import type { Messages } from "@/common/i18n/messages";
 import { plural, type Translator } from "@/common/i18n/translate";
 import type { HeroInfo } from "@/modules/matches/domain/read-models";
@@ -26,7 +27,9 @@ export function upstreamErrorCopy(
   t: Translator<Messages>,
   error: { type: string },
   what: What,
+  awaitingPass = false,
 ): string {
+  if (awaitingPass && error.type === "rate_limited") return t("common.errors.passPending");
   const thing = t(`players.profile.what.${what}`);
   return error.type === "rate_limited"
     ? t("players.profile.upstreamBusy", { what: thing })
@@ -58,14 +61,15 @@ export async function LimitedHistoryIfEmpty({
 }
 
 export async function RecordTiles({ record }: Pick<PublicPlayerSections, "record">) {
-  const [res, t] = await Promise.all([record, getT()]);
+  const [res, t, pending] = await Promise.all([record, getT(), awaitingVisitorPass()]);
   if (!res.ok)
     return (
       <p
         role="alert"
         className="panel row-span-3 flex items-center p-4 text-sm text-muted-foreground sm:col-span-2"
+        data-guest-busy={(pending && res.error.type === "rate_limited") || undefined}
       >
-        {upstreamErrorCopy(t, res.error, "record")}
+        {upstreamErrorCopy(t, res.error, "record", pending)}
       </p>
     );
   const games = totalGames(res.value);
@@ -114,12 +118,12 @@ export async function PlaysWith({
   peers,
   now,
 }: Pick<PublicPlayerSections, "peers"> & { now: Date }) {
-  const [res, t] = await Promise.all([peers, getT()]);
+  const [res, t, pending] = await Promise.all([peers, getT(), awaitingVisitorPass()]);
   return (
     <PlaysWithCard
       peers={res.ok ? topTeammates(res.value, 10) : []}
       now={now}
-      error={res.ok ? null : upstreamErrorCopy(t, res.error, "teammates")}
+      error={res.ok ? null : upstreamErrorCopy(t, res.error, "teammates", pending)}
     />
   );
 }
@@ -128,12 +132,17 @@ export async function MostPlayedHeroes({
   heroes,
   catalog,
 }: Pick<PublicPlayerSections, "heroes"> & { catalog: Promise<Map<number, HeroInfo>> }) {
-  const [res, cat, t] = await Promise.all([heroes, catalog, getT()]);
+  const [res, cat, t, pending] = await Promise.all([
+    heroes,
+    catalog,
+    getT(),
+    awaitingVisitorPass(),
+  ]);
   return (
     <MostPlayedHeroesCard
       heroes={res.ok ? topHeroes(res.value, 8) : []}
       catalog={cat}
-      error={res.ok ? null : upstreamErrorCopy(t, res.error, "heroStats")}
+      error={res.ok ? null : upstreamErrorCopy(t, res.error, "heroStats", pending)}
     />
   );
 }
@@ -146,14 +155,20 @@ export async function RecentMatches({
   catalog: Promise<Map<number, HeroInfo>>;
   now: Date;
 }) {
-  const [res, cat, t] = await Promise.all([matches, catalog, getT()]);
+  const [res, cat, t, pending] = await Promise.all([
+    matches,
+    catalog,
+    getT(),
+    awaitingVisitorPass(),
+  ]);
   if (!res.ok)
     return (
       <p
         role="alert"
         className="border-t border-white/[0.06] px-5 py-6 text-sm text-muted-foreground"
+        data-guest-busy={(pending && res.error.type === "rate_limited") || undefined}
       >
-        {upstreamErrorCopy(t, res.error, "recentMatches")}
+        {upstreamErrorCopy(t, res.error, "recentMatches", pending)}
       </p>
     );
   if (res.value.length === 0)
