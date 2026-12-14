@@ -7,6 +7,8 @@ import { AlertTriangle, ArrowLeft, BotMessageSquare, Clock, Info } from "lucide-
 import { cn } from "cn";
 import { getLocale, getT } from "@/common/i18n/server";
 import { GuestBusyHint } from "@/components/guest-busy-hint";
+import { PassPending } from "@/components/pass-pending";
+import { awaitingVisitorPass } from "@/common/http/visitor-pass-state";
 import { LocalTime } from "@/components/local-time";
 import { annotationsService } from "@/modules/annotations";
 import { askService } from "@/modules/assistant";
@@ -68,6 +70,18 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
 
   if (!result.ok) {
     if (result.error.type === "not_found") notFound();
+    if (result.error.type === "rate_limited" && (await awaitingVisitorPass()))
+      return (
+        <div className="space-y-6">
+          <BackLink signedIn={false} />
+          <section
+            className="panel grid place-items-center gap-3 px-6 py-16 text-center text-sm text-muted-foreground"
+            role="status"
+          >
+            <PassPending />
+          </section>
+        </div>
+      );
     return (
       <div className="space-y-6">
         <BackLink signedIn={viewer !== null} />

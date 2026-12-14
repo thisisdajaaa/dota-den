@@ -6,6 +6,7 @@ through staging (CI: lint, typecheck, unit, integration and E2E tests) first. Pl
 
 ## 2026-12-14
 
+- A signed-out visitor's first page no longer flashes "OpenDota is busy" while their browser gets its visitor pass: it says "Loading, one moment…" and fills in when the page reloads
 - Fix: "OpenDota is busy" for signed-out visitors, again. Crawlers spread over thousands of addresses used the whole signed-out share within two hours of midnight UTC. Visitors' browsers now get a visitor pass (a random, signed cookie) that bills their own half of the daily OpenDota budget; anything without one shares 20%, and a page that already showed "busy" reloads once the pass is set. OpenAI's crawlers are asked to skip player and match pages. The daily cap is unchanged
 
 ## 2026-12-11

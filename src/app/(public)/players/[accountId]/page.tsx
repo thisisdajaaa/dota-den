@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, ArrowLeft, ArrowLeftRight, LayoutDashboard, LogIn } from "lucide-react";
 import { GuestBusyHint } from "@/components/guest-busy-hint";
+import { PassPending } from "@/components/pass-pending";
+import { awaitingVisitorPass } from "@/common/http/visitor-pass-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plusService } from "@/modules/plus";
 import { PlusBadge } from "@/modules/plus/ui/plus-badge";
@@ -51,10 +53,11 @@ export default async function PlayerPage({ params }: PageProps<"/players/[accoun
     logger.warn("player_hero_catalog_failed", { error: e });
     return new Map();
   });
-  const [profileRes, viewer, t] = await Promise.all([
+  const [profileRes, viewer, t, awaitingPass] = await Promise.all([
     sections.profile,
     getCurrentUser({ tolerateErrors: true }),
     getT(),
+    awaitingVisitorPass(),
   ]);
   if (!profileRes.ok && profileRes.error.type === "not_found") notFound();
 
@@ -121,17 +124,28 @@ export default async function PlayerPage({ params }: PageProps<"/players/[accoun
         )}
       </PlayerBanner>
 
-      {!profileRes.ok && (
-        <p role="alert" className="panel flex items-start gap-3 p-4 text-sm text-muted-foreground">
-          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-loss" />
-          <span>
-            {upstreamErrorCopy(t, profileRes.error, "nameRank")}
-            {!viewer && profileRes.error.type === "rate_limited" && (
-              <GuestBusyHint href={signInHref(`/players/${accountId32}`)} />
-            )}
-          </span>
-        </p>
-      )}
+      {!profileRes.ok &&
+        (awaitingPass && profileRes.error.type === "rate_limited" ? (
+          <p
+            role="status"
+            className="panel flex items-start gap-3 p-4 text-sm text-muted-foreground"
+          >
+            <PassPending />
+          </p>
+        ) : (
+          <p
+            role="alert"
+            className="panel flex items-start gap-3 p-4 text-sm text-muted-foreground"
+          >
+            <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-loss" />
+            <span>
+              {upstreamErrorCopy(t, profileRes.error, "nameRank")}
+              {!viewer && profileRes.error.type === "rate_limited" && (
+                <GuestBusyHint href={signInHref(`/players/${accountId32}`)} />
+              )}
+            </span>
+          </p>
+        ))}
 
       {profile?.matchHistory === "limited" ? (
         <LimitedHistory t={t} />
